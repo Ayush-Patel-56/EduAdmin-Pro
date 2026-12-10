@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { TeacherScope } from '../academic/access.service.js';
+import { outsideBatch, runningOn } from '../academic/batch-span.js';
 import { istToday, parseDate, toIsoDate } from '../common/dates.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -269,6 +270,8 @@ export class ScheduleService {
               active: true,
               effectiveFrom: { lte: date },
               OR: [{ effectiveTo: null }, { effectiveTo: { gte: date } }],
+              // Only while the batch runs: none before it starts or after it ends.
+              batch: runningOn(date),
             },
             { occurrences: { some: { date } } },
           ],
@@ -380,8 +383,15 @@ export class ScheduleService {
 
   private async writeSpecial(schoolId: string, input: SpecialInput, target: { id: string } | { createdById: string }) {
     checkTimes(input.startMinute, input.endMinute);
-    if (input.facultyId) await this.checkTeacherAndBatch(schoolId, input.facultyId, input.batchId);
-    else await this.checkBatch(schoolId, input.batchId);
+    const batch = input.facultyId
+      ? await this.checkTeacherAndBatch(schoolId, input.facultyId, input.batchId)
+      : await this.checkBatch(schoolId, input.batchId);
+    // On a day the batch runs. An edit that keeps its batch and date saves even if the batch's dates moved since.
+    const checkDay = () => {
+      const outside = outsideBatch(input.date, batch);
+      if (outside) throw new BadRequestException(outside);
+    };
+    if (!('id' in target)) checkDay();
     const id = await this.prisma.$transaction(async (tx) => {
       await lockSchedule(tx, schoolId);
       if ('id' in target) {
@@ -390,6 +400,7 @@ export class ScheduleService {
           select: { batchId: true, date: true, _count: { select: { occurrences: true } } },
         });
         if (!current) throw new NotFoundException('Special class not found');
+        if (current.batchId !== input.batchId || current.date.getTime() !== input.date.getTime()) checkDay();
         if (
           current._count.occurrences > 0 &&
           (current.batchId !== input.batchId || current.date.getTime() !== input.date.getTime())
@@ -429,10 +440,11 @@ export class ScheduleService {
         `${faculty.name} isn't assigned to ${batch.name}. Assign the batch on their Teacher Portal profile first.`,
       );
     }
+    return batch;
   }
 
   private async checkBatch(schoolId: string, batchId: string) {
-    const batch = await this.prisma.batch.findFirst({ where: { id: batchId, schoolId }, select: { name: true } });
+    const batch = await this.prisma.batch.findFirst({ where: { id: batchId, schoolId }, select: { name: true, startDate: true, endDate: true } });
     if (!batch) throw new BadRequestException('Select a batch of this school');
     return batch;
   }
@@ -557,6 +569,7 @@ async function specialClash(tx: Db, schoolId: string, input: SpecialInput, excep
       active: true,
       dayOfWeek: input.date.getUTCDay(),
       effectiveFrom: { lte: input.date },
+      batch: runningOn(input.date),
       ...overlap,
       AND: [{ OR: [{ effectiveTo: null }, { effectiveTo: { gte: input.date } }] }, { OR: resource }],
     },

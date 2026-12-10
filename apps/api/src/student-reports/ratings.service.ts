@@ -1,3 +1,4 @@
+import { outsideBatch } from '../academic/batch-span.js';
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { TeacherScope } from '../academic/access.service.js';
@@ -8,7 +9,6 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { RATING_LEVELS } from './report-math.js';
 import type { RatingSheetQuery, RatingsDto } from './student-reports.dto.js';
 
-const dayLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
  * Student Ratings (PRD 5.7), faculty only. A teacher rates the students of
@@ -87,8 +87,8 @@ export class RatingsService {
         // The batch and students shared-locked, so neither is deleted or moved mid-save.
         const [batch] = await tx.$queryRaw<{ startDate: Date; endDate: Date | null }[]>`SELECT "startDate", "endDate" FROM "Batch" WHERE "id" = ${dto.batchId} AND "schoolId" = ${scope.schoolId} FOR SHARE`;
         if (!batch) throw new NotFoundException('Batch not found');
-        if (date < batch.startDate) throw new BadRequestException(`Pick a day on or after the batch started (${dayLabel.format(batch.startDate)})`);
-        if (batch.endDate && date > batch.endDate) throw new BadRequestException(`Pick a day on or before the batch ended (${dayLabel.format(batch.endDate)})`);
+        const outside = outsideBatch(date, batch);
+        if (outside) throw new BadRequestException(outside);
         const inBatch = await tx.$queryRaw<{ id: string }[]>`
           SELECT "id" FROM "Student" WHERE "id" IN (${Prisma.join(ids)}) AND "schoolId" = ${scope.schoolId} AND "batchId" = ${dto.batchId} AND "status" = 'ACTIVE' FOR SHARE`;
         if (inBatch.length !== ids.length) throw new BadRequestException('Some students are no longer active in this batch. Refresh and try again.');

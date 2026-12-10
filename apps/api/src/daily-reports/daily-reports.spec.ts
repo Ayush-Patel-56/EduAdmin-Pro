@@ -137,6 +137,13 @@ describe('DailyReportsService: faculty', () => {
     expect(prisma.dailyReport.updateMany).not.toHaveBeenCalled();
   });
 
+  it("a batch that hasn't begun yet \"starts on\" its start date (never \"started\" on a day still to come)", async () => {
+    const { service, prisma } = build();
+    const start = new Date(Date.now() + 30 * 86_400_000);
+    prisma.$queryRaw.mockResolvedValueOnce([{ startDate: d(start.toISOString().slice(0, 10)), endDate: null }]);
+    await expect(service.submit(scope(), dto({ date: '2026-04-01' }))).rejects.toThrow(/^This batch starts on .+; pick a day from then$/);
+  });
+
   it('only for a batch assigned to the teacher, and only while their profile is active', async () => {
     const { service, prisma } = build();
     await expect(service.submit(scope(), dto({ batchId: 'b-other' }))).rejects.toThrow("You aren't assigned to that batch");
@@ -178,7 +185,7 @@ describe('DailyReportsService: faculty', () => {
     await expect(service.update(scope(), 'r1', dto({ date: '2026-10-17' }))).rejects.toThrow('This batch ended on 16 Oct 2026; pick a day up to then');
     // Moved to another batch whose dates exclude the day.
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: d('2026-10-19'), endDate: null }]);
-    await expect(service.update(scope(), 'r1', dto({ batchId: 'b2' }))).rejects.toThrow('This batch started on 19 Oct 2026; pick a day from then');
+    await expect(service.update(scope(), 'r1', dto({ batchId: 'b2' }))).rejects.toThrow('This batch starts on 19 Oct 2026; pick a day from then');
     // The start moved later (11 Oct), the report is from 10 Oct: a text-only edit still saves.
     prisma.dailyReport.findFirst.mockResolvedValueOnce({ batchId: 'b1', reportDate: d('2026-10-10'), submittedAt: new Date('2026-10-10T05:00:00Z') });
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: d('2026-10-11'), endDate: null }]);
