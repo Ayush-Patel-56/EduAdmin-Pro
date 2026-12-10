@@ -24,6 +24,18 @@ function readStored(key: string): { programId: string; batchId: string } {
   }
 }
 
+type Saved = { key: string; programId: string; batchId: string }
+
+/**
+ * The saved choice for `storageKey`: `current` while the key is the same,
+ * otherwise read from storage again. The teacher portal renders before it
+ * knows the school (key "…:none"), so without this the choice saved for the
+ * school was never restored after a reload.
+ */
+export function savedFor(current: Saved, storageKey: string): Saved {
+  return current.key === storageKey ? current : { key: storageKey, ...readStored(storageKey) }
+}
+
 function store(key: string, value: { programId: string; batchId: string }) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
@@ -39,7 +51,10 @@ function store(key: string, value: { programId: string; batchId: string }) {
  * batch no longer exists.
  */
 export function useAcademicFilters(structure: Structure | undefined, storageKey: string): AcademicFilters {
-  const [saved, setSaved] = useState(() => readStored(storageKey))
+  const [state, setState] = useState<Saved>(() => ({ key: storageKey, ...readStored(storageKey) }))
+  const saved = savedFor(state, storageKey)
+  // The key changed (the school became known): keep what was just read.
+  if (saved !== state) setState(saved)
 
   const programs = useMemo(() => structure?.programs ?? [], [structure])
   const batches = useMemo(() => structure?.batches ?? [], [structure])
@@ -52,7 +67,7 @@ export function useAcademicFilters(structure: Structure | undefined, storageKey:
 
   const update = useCallback(
     (next: { programId: string; batchId: string }) => {
-      setSaved(next)
+      setState({ key: storageKey, ...next })
       store(storageKey, next)
     },
     [storageKey],
