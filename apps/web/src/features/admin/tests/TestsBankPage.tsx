@@ -9,6 +9,7 @@ import { TestDialog } from '@/features/assessments/TestDialog'
 import { TestsTable } from '@/features/assessments/TestsTable'
 import { TestWorkspace } from '@/features/assessments/TestWorkspace'
 import { Card, Kpi, PhaseBadge, Spinner, Tabs } from '@/features/assessments/ui'
+import { sidebarScope, type SidebarScope } from '@/features/assessments/sidebarScope'
 import { useAdminContext } from '../adminContext'
 
 type Tab = 'calendar' | 'tests' | 'questions'
@@ -20,7 +21,7 @@ const TABS: { key: Tab; label: string; icon: typeof CalendarDays }[] = [
 
 /** Tests & Question Bank (PRD 4.10): schedule tests, see every test and the school's question bank. */
 export function TestsBankPage() {
-  const { schoolId, dashboard } = useAdminContext()
+  const { schoolId, dashboard, filters } = useAdminContext()
   const base = assessmentsBase(schoolId)
   const [params, setParams] = useSearchParams()
   const tab = (TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'calendar') as Tab
@@ -60,9 +61,9 @@ export function TestsBankPage() {
               {!options.data ? (
                 <Spinner />
               ) : tab === 'calendar' ? (
-                <TestCalendar base={base} options={options.data} overview={overview.data} onOpen={(id) => go({ tab, test: id })} />
+                <TestCalendar base={base} options={options.data} overview={overview.data} scope={sidebarScope(filters)} onOpen={(id) => go({ tab, test: id })} />
               ) : tab === 'tests' ? (
-                <TestsTable base={base} options={options.data} variant="admin" onOpen={(id) => go({ tab, test: id })} />
+                <TestsTable base={base} options={options.data} variant="admin" sidebar={filters} onOpen={(id) => go({ tab, test: id })} />
               ) : (
                 <QuestionBank base={base} options={options.data} variant="admin" institute={institute} />
               )}
@@ -78,14 +79,14 @@ const dayName = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: '
 const dayNum = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const shift = (iso: string, days: number) => new Date(new Date(`${iso}T00:00:00Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10)
 
-function TestCalendar({ base, options, overview, onOpen }: { base: string; options: Options; overview: Overview | undefined; onOpen: (id: string) => void }) {
+function TestCalendar({ base, options, overview, scope, onOpen }: { base: string; options: Options; overview: Overview | undefined; scope: SidebarScope; onOpen: (id: string) => void }) {
   const [offset, setOffset] = useState(0)
   const [scheduling, setScheduling] = useState<string | null>(null)
   const invalidate = useInvalidateAssessments(base)
   const thisWeek = overview?.week.from
   const from = thisWeek ? shift(thisWeek, offset * 7) : null
   const days = from ? weekDays(from) : []
-  const week = useTests(base, from ? { from, to: days[6], pageSize: 200 } : { pageSize: 1 })
+  const week = useTests(base, from ? { from, to: days[6], pageSize: 200, ...scope } : { pageSize: 1 })
   const tests = from ? (week.data?.items ?? []) : []
 
   return (
