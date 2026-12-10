@@ -1,6 +1,6 @@
 import { api } from './api'
 
-export type FilePurpose = 'STUDENT_PHOTO' | 'FACULTY_PHOTO' | 'STUDY_MATERIAL' | 'ASSIGNMENT_SHEET' | 'SUBMISSION'
+export type FilePurpose = 'STUDENT_PHOTO' | 'FACULTY_PHOTO' | 'STUDY_MATERIAL' | 'ASSIGNMENT_SHEET' | 'SUBMISSION' | 'ANNOUNCEMENT_ATTACHMENT'
 
 export type UploadedFile = { id: string; name: string; contentType: string; size: number; url: string | null }
 
@@ -29,6 +29,12 @@ export const UPLOAD_RULES: Record<FilePurpose, { accept: string; types: string[]
   },
   ASSIGNMENT_SHEET: paper,
   SUBMISSION: paper,
+  ANNOUNCEMENT_ATTACHMENT: {
+    accept: `.pdf,${IMAGES.join(',')}`,
+    types: ['application/pdf', ...IMAGES],
+    maxBytes: 10 * MB,
+    describe: 'a PDF or a JPG, PNG or WebP image up to 10 MB',
+  },
 }
 
 const BY_EXTENSION: Record<string, string> = {

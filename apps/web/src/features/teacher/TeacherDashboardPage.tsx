@@ -62,7 +62,7 @@ export function TeacherDashboardPage() {
           <h2 className="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
             <Bell className="size-5 text-slate-700" /> Announcements
           </h2>
-          <AnnouncementList items={dashboard.announcements} />
+          <AnnouncementList items={dashboard.announcements} moreTo="/teacher/announcements" />
         </section>
       </div>
 

@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom'
-import { formatDate } from './format'
+import { typeLabel, typeTone } from '@/features/announcements/announcementForm'
+import { formatDay } from './format'
 
-export type Announcement = { id: string; category: string; title: string; createdAt: string }
+/** A dashboard card's line: `date` is the day it is about (YYYY-MM-DD). */
+export type Announcement = { id: string; category: string; customCategory: string | null; title: string; date: string; createdAt: string }
 
 type AnnouncementListProps = {
   items: Announcement[]
-  /** Shows a "Manage All" footer link when given (admins only). */
-  manageTo?: string
+  /** The footer link to the full page. */
+  moreTo?: string
+  /** "Manage All" for admins, "View All" for teachers. */
+  moreLabel?: string
 }
 
-export function AnnouncementList({ items, manageTo }: AnnouncementListProps) {
+export function AnnouncementList({ items, moreTo, moreLabel = 'View All' }: AnnouncementListProps) {
   return (
     <>
       <ul className="flex-1 space-y-2">
@@ -18,23 +22,23 @@ export function AnnouncementList({ items, manageTo }: AnnouncementListProps) {
           <li key={a.id} className="rounded-lg border border-slate-100 p-2.5">
             <div className="flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-slate-600 uppercase">
-                {a.category}
+              <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wide uppercase ring-1 ${typeTone(a.category)}`}>
+                {typeLabel(a.category, a.customCategory)}
               </span>
-              <time dateTime={a.createdAt} className="ml-auto text-[10px] text-slate-400">
-                {formatDate(a.createdAt)}
+              <time dateTime={a.date} className="ml-auto text-[10px] text-slate-400">
+                {formatDay(a.date)}
               </time>
             </div>
             <p className="mt-1.5 text-xs font-semibold text-slate-900">{a.title}</p>
           </li>
         ))}
       </ul>
-      {manageTo && (
+      {moreTo && (
         <Link
-          to={manageTo}
+          to={moreTo}
           className="mt-6 block border-t border-slate-100 pt-4 text-center text-sm font-bold text-slate-900 hover:text-brand-600"
         >
-          Manage All
+          {moreLabel}
         </Link>
       )}
     </>

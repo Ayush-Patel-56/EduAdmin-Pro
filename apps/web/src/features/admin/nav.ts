@@ -16,6 +16,7 @@ import {
   UserPlus,
   Users,
   type LucideIcon,
+  Megaphone,
 } from 'lucide-react'
 
 export type NavItem = { path: string; label: string; icon: LucideIcon }
@@ -37,12 +38,12 @@ export const adminNav: NavItem[] = [
   { path: 'counseling', label: 'Counseling', icon: HeartHandshake },
   { path: 'ptm-notes', label: 'PTM Notes', icon: NotebookPen },
   { path: 'meetings', label: 'Meetings', icon: Users },
+  { path: 'announcements', label: 'Announcements', icon: Megaphone },
   { path: 'calendar', label: 'Calendar', icon: CalendarDays },
 ]
 
 // Reachable from the dashboard but not listed in the sidebar.
 export const adminExtraSections = [
-  { path: 'announcements', label: 'Announcements' },
   { path: 'schedule', label: 'Class Schedule' },
 ]
 
