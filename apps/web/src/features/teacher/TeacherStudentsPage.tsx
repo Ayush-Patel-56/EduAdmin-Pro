@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CalendarCheck, Filter, Loader2, Search, UserRound } from 'lucide-react'
+import { Filter, Loader2, Search, UserRound } from 'lucide-react'
 import { ErrorBanner } from '@/components/ui/form'
 import { ALL } from '@/features/academic/filters'
 import { StudentAvatar } from '@/features/students/StudentAvatar'
@@ -13,6 +13,8 @@ import {
   type TeacherStudentDetail,
 } from '@/features/students/api'
 import { COUNSELING_STATUS_LABELS, COUNSELING_TYPE_LABELS, useTeacherSessions } from '@/features/counseling/api'
+import { reportsBase, useStudentReport } from '@/features/student-reports/api'
+import { StudentPerformanceCards } from './StudentPerformanceCards'
 import { useTeacherContext } from './useTeacherDashboard'
 
 const pill =
@@ -204,24 +206,9 @@ function StudentDetailView({ student }: { student: TeacherStudentDetail }) {
         </dl>
       </Card>
 
+      <StudentYear studentId={student.id} />
+
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card title="Current Performance Average">
-          {/* Filled from test results and attendance once those modules record data for this student. */}
-          <p className="text-sm text-slate-500 italic">No performance data uploaded yet.</p>
-          <div className="mt-5 flex items-center gap-4 rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
-            <span className="flex size-14 items-center justify-center rounded-full border-4 border-emerald-100 text-slate-400">
-              <CalendarCheck className="size-5" />
-            </span>
-            <div>
-              <p className="text-sm font-bold text-slate-900">Attendance</p>
-              <p className="text-xs text-slate-500">No attendance recorded yet.</p>
-            </div>
-          </div>
-        </Card>
-        <div className="space-y-6">
-          <Card title="Recent Tests">
-            <p className="text-center text-sm text-slate-500">No tests logged.</p>
-          </Card>
           <Card title="Batch Enrollments">
             {student.enrollments.length === 0 ? (
               <p className="text-sm text-slate-500 italic">No batch enrollments recorded.</p>
@@ -244,10 +231,15 @@ function StudentDetailView({ student }: { student: TeacherStudentDetail }) {
             )}
           </Card>
           <CounselingNotes studentId={student.id} />
-        </div>
       </div>
     </div>
   )
+}
+
+/** The student's year so far (their 5-in-1 report, which a teacher can read for their own batches). */
+function StudentYear({ studentId }: { studentId: string }) {
+  const report = useStudentReport(reportsBase(), studentId, null)
+  return <StudentPerformanceCards report={report.data} loading={report.isPending} error={report.error?.message ?? null} />
 }
 
 /** The sessions this teacher held with the student (their own notes only). */
