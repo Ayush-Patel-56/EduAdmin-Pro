@@ -164,6 +164,25 @@ describe('TestsService: scheduling', () => {
   });
 });
 
+describe('TestsService: the batch runs on the test day', () => {
+  it("a test is dated on a day its batch runs: not before it starts, nor after it ends", async () => {
+    const { service, prisma } = build();
+    prisma.batch.findFirst.mockResolvedValue({ id: 'b1', startDate: new Date('2026-10-21T00:00:00Z'), endDate: null });
+    await expect(service.create(admin, testDto({ date: '2026-10-20' }))).rejects.toThrow(/^This batch start(s|ed) on 21 Oct 2026; pick a day from then$/);
+    prisma.batch.findFirst.mockResolvedValue({ id: 'b1', startDate: new Date('2026-04-01T00:00:00Z'), endDate: new Date('2026-10-19T00:00:00Z') });
+    await expect(service.create(admin, testDto({ date: '2026-10-20' }))).rejects.toThrow(/^This batch end(s|ed) on 19 Oct 2026; pick a day up to then$/);
+    expect(prisma.test.create).not.toHaveBeenCalled();
+  });
+
+  it('an edit that moves the test outside its batch is refused; one that keeps its day and batch saves', async () => {
+    const { service, prisma } = build();
+    // The test is on 17 Oct (IST); the batch's start was later moved to 18 Oct.
+    prisma.batch.findFirst.mockResolvedValue({ id: 'b1', startDate: new Date('2026-10-18T00:00:00Z'), endDate: null });
+    await expect(service.update(admin, 't1', testDto({ date: '2026-10-17', title: 'Renamed' }))).resolves.toEqual({ id: 't1' });
+    await expect(service.update(admin, 't1', testDto({ date: '2026-10-16' }))).rejects.toThrow(/on 18 Oct 2026; pick a day from then$/);
+  });
+});
+
 describe('TestsService: lists', () => {
   it('teachers see their batches’ tests; filters by batch, program, type, author, dates (IST days) and literal search', async () => {
     const { service, prisma } = build();

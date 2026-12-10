@@ -96,7 +96,7 @@ export class PtmNotesService {
       this.requireStudentInBatch(scope, dto.batchId, dto.studentId),
       this.prisma.faculty.findUniqueOrThrow({ where: { id: facultyId }, select: { name: true } }),
     ]);
-    const dates = meetingDates(dto, { day: batch.startDate, reason: 'the batch started' });
+    const dates = meetingDates(dto, batchStart(batch.startDate));
     const row = await studentGone(() =>
       this.prisma.ptmNote.create({
         data: {
@@ -136,11 +136,11 @@ export class PtmNotesService {
     // note can always be fixed (even after its batch's start date was moved later).
     const sameDay = parseDate(dto.date, 'Meeting date').getTime() === current.meetingDate.getTime();
     const floor = batch
-      ? { day: batch.startDate, reason: 'the batch started' }
+      ? batchStart(batch.startDate)
       : sameDay
         ? null
         : current.batch
-          ? { day: current.batch.startDate, reason: 'the batch started' }
+          ? batchStart(current.batch.startDate)
           : earlier(await this.schoolFloor(scope.schoolId), { day: current.meetingDate, reason: 'its current date' });
     const dates = meetingDates(dto, floor);
     const { count } = await studentGone(() =>
@@ -274,4 +274,9 @@ function toNote(n: NoteRow) {
     followUpDate: toIsoDate(n.followUpDate),
     createdAt: n.createdAt.toISOString(),
   };
+}
+
+/** The earliest meeting day of a batch: its start, worded for a batch that hasn't begun yet too. */
+function batchStart(day: Date) {
+  return { day, reason: day > istToday() ? 'the batch starts' : 'the batch started' };
 }

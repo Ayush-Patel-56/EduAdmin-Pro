@@ -449,9 +449,9 @@ describe('RatingsService (Student Ratings)', () => {
     const prisma = prismaMock();
     const service = new RatingsService(prisma as unknown as PrismaService);
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: new Date(`${istDay(1)}T00:00:00Z`) }]);
-    await expect(service.save(scope(), dto())).rejects.toThrow('Pick a day on or after the batch started');
+    await expect(service.save(scope(), dto())).rejects.toThrow(/^This batch starts on .+; pick a day from then$/);
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: new Date('2026-04-01T00:00:00Z'), endDate: new Date('2026-04-30T00:00:00Z') }]);
-    await expect(service.save(scope(), dto({ date: '2026-05-01' }))).rejects.toThrow('Pick a day on or before the batch ended (30 Apr 2026)');
+    await expect(service.save(scope(), dto({ date: '2026-05-01' }))).rejects.toThrow('This batch ended on 30 Apr 2026; pick a day up to then');
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: new Date('2026-04-01T00:00:00Z'), endDate: null }]).mockResolvedValueOnce([]);
     await expect(service.save(scope(), dto())).rejects.toBeInstanceOf(BadRequestException);
     const check = asSql(prisma.$queryRaw.mock.calls[3]);
@@ -468,7 +468,7 @@ describe('RatingsService (Student Ratings)', () => {
     prisma.$queryRaw.mockResolvedValueOnce([batch]).mockResolvedValueOnce([{ id: 's1' }]);
     await expect(service.save(scope(), dto({ date: '2026-04-30' }))).resolves.toEqual({ saved: 1 });
     prisma.$queryRaw.mockResolvedValueOnce([batch]);
-    await expect(service.save(scope(), dto({ date: '2026-05-01' }))).rejects.toThrow('Pick a day on or before the batch ended (30 Apr 2026)');
+    await expect(service.save(scope(), dto({ date: '2026-05-01' }))).rejects.toThrow('This batch ended on 30 Apr 2026; pick a day up to then');
     expect(prisma.$executeRaw).toHaveBeenCalledTimes(1);
   });
 

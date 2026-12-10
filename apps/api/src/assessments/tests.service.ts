@@ -1,3 +1,4 @@
+import { outsideBatch, type BatchSpan } from '../academic/batch-span.js';
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { SUBJECTS } from '../academic/academic-options.js';
@@ -114,7 +115,7 @@ export class TestsService {
 
   async create(actor: Actor, dto: TestDto) {
     const facultyId = activeFacultyId(actor);
-    await this.requireBatch(actor, dto.batchId);
+    onBatchDay(dto, await this.requireBatch(actor, dto.batchId));
     const startsAt = testStart(dto, null);
     const row = await this.prisma.test.create({
       data: {
@@ -142,9 +143,11 @@ export class TestsService {
    * held), and its total can't drop below a recorded score.
    */
   async update(actor: Actor, id: string, dto: TestDto) {
-    await this.requireBatch(actor, dto.batchId);
+    const batch = await this.requireBatch(actor, dto.batchId);
     return this.prisma.$transaction(async (tx) => {
       const test = await this.lockOwned(tx, actor, id);
+      // Kept on its day and batch, it saves even if the batch's dates moved since.
+      if (test.batchId !== dto.batchId || istParts(test.startsAt)[0] !== dto.date) onBatchDay(dto, batch);
       const startsAt = testStart(dto, test.startsAt);
       const later = startsAt > new Date() && startsAt.getTime() !== test.startsAt.getTime();
       if (test.batchId !== dto.batchId || test.totalMarks > dto.totalMarks || later) {
@@ -417,8 +420,9 @@ export class TestsService {
 
   private async requireBatch(actor: Actor, batchId: string) {
     if (isTeacher(actor) && !actor.scope.batchIds.includes(batchId)) throw new ForbiddenException("You aren't assigned to that batch");
-    const batch = await this.prisma.batch.findFirst({ where: { id: batchId, schoolId: actor.schoolId }, select: { id: true } });
+    const batch = await this.prisma.batch.findFirst({ where: { id: batchId, schoolId: actor.schoolId }, select: { id: true, startDate: true, endDate: true } });
     if (!batch) throw new BadRequestException('Select a batch of this school');
+    return batch;
   }
 
   /** Who can be graded: the batch's active students now, and anyone already graded on this test. */
@@ -550,6 +554,12 @@ async function lockTest(tx: Prisma.TransactionClient, schoolId: string, id: stri
 const endOf = (startsAt: Date, minutes: number) => new Date(startsAt.getTime() + minutes * 60_000);
 
 /** Tests are scheduled within a year either side of today; an edit may keep an older time as it is. */
+/** A test is on a day its batch runs: from its start date, up to its end date if it has one. */
+function onBatchDay(dto: TestDto, batch: BatchSpan) {
+  const outside = outsideBatch(parseDate(dto.date, 'Test date'), batch);
+  if (outside) throw new BadRequestException(outside);
+}
+
 function testStart(dto: TestDto, current: Date | null): Date {
   const startsAt = istInstant(dto.date, dto.time, 'Test date');
   if (current && startsAt.getTime() === current.getTime()) return startsAt;
