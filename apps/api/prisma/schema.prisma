@@ -143,6 +143,7 @@ enum FilePurpose {
   STUDY_MATERIAL
   ASSIGNMENT_SHEET // the question paper of an assignment
   SUBMISSION // a student's work, uploaded by their teacher
+  ANNOUNCEMENT_ATTACHMENT // a PDF or image attached to an announcement
 }
 
 // The role switch on a faculty profile (PRD 4.7). A label only: it grants no extra access.
@@ -196,11 +197,16 @@ enum FileStatus {
   READY // size and file signature checked
 }
 
+// An announcement's type. CUSTOM carries the admin's own label in Announcement.customCategory.
 enum AnnouncementCategory {
   GENERAL
   ACADEMIC
   EVENT
   URGENT
+  HOLIDAY
+  MEETING
+  EXAM
+  CUSTOM
 }
 
 // Email uniqueness is enforced case-insensitively by a unique expression index,
@@ -594,19 +600,28 @@ model PromotionCycle {
   @@unique([schoolId, academicYear])
 }
 
+// Written by the school's admins; its teachers read them. "customCategory" is
+// set exactly when the category is CUSTOM (a check constraint,
+// "Announcement_custom_category_check", from migration 20261210090000).
 model Announcement {
-  id          String               @id @default(uuid())
-  schoolId    String
-  category    AnnouncementCategory @default(GENERAL)
-  title       String
-  body        String?
-  createdById String?
-  createdAt   DateTime             @default(now()) @db.Timestamptz(3)
+  id             String               @id @default(uuid())
+  schoolId       String
+  category       AnnouncementCategory @default(GENERAL)
+  customCategory String? // the admin's own type, e.g. "Sports Day"
+  date           DateTime             @db.Date // the day it is about
+  title          String
+  body           String?
+  fileId         String?              @unique // an optional PDF or image
+  createdById    String?
+  createdAt      DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime             @default(now()) @updatedAt @db.Timestamptz(3)
 
-  school    School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  createdBy User?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  school    School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdBy User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  file      FileObject? @relation(fields: [fileId, schoolId], references: [id, schoolId], onDelete: NoAction)
 
   @@index([schoolId, createdAt])
+  @@index([schoolId, date])
 }
 
 // The school's curriculum: Subject -> Chapter -> Concept. It is the reference
@@ -905,12 +920,13 @@ model FileObject {
   uploadedById String?
   createdAt    DateTime    @default(now()) @db.Timestamptz(3)
 
-  school      School                 @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  students    Student[]
-  faculty     Faculty[]              @relation("FacultyPhoto")
-  materials   StudyMaterial[]
-  assignments Assignment[]
-  submissions AssignmentSubmission[]
+  school        School                 @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  students      Student[]
+  faculty       Faculty[]              @relation("FacultyPhoto")
+  materials     StudyMaterial[]
+  assignments   Assignment[]
+  submissions   AssignmentSubmission[]
+  announcements Announcement[]
 
   @@unique([id, schoolId])
   @@index([schoolId, status, createdAt])

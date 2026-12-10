@@ -59,6 +59,8 @@ describe('student report CHECK constraints (e2e)', () => {
     ['UserAvatar_image_check', "CHECK (((\"contentType\" = ANY (ARRAY['image/jpeg'::text, 'image/png'::text, 'image/webp'::text])) AND ((octet_length(data) >= 1) AND (octet_length(data) <= 262144))))"],
     ['User_avatarUrl_check', "CHECK (((\"avatarUrl\" IS NULL) OR ((\"avatarUrl\" ~~ 'https://%'::text) AND (length(\"avatarUrl\") <= 500))))"],
     ['EmailDigest_attempts_check', 'CHECK (((attempts >= 1) AND (attempts <= 10)))'],
+    ['Announcement_custom_category_check', `CHECK (((((category)::text = 'CUSTOM'::text) = ("customCategory" IS NOT NULL)) AND (("customCategory" IS NULL) OR ((char_length(btrim("customCategory")) >= 1) AND (char_length(btrim("customCategory")) <= 40)))))`],
+    ['Announcement_title_check', 'CHECK (((char_length(btrim(title)) >= 1) AND (char_length(btrim(title)) <= 200)))'],
     ['RateLimit_hits_check', 'CHECK ((hits >= 1))'],
   ])('%s', async (name, definition) => {
     const [row] = await prisma.$queryRaw<{ def: string }[]>`SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname = ${name}`;

@@ -97,6 +97,7 @@ export class SchoolsService {
         data: {
           schoolId: school.id,
           category: 'GENERAL',
+          date: istToday(),
           title: `Welcome to ${school.name}!`,
           createdById: auth.userId,
         },
@@ -175,11 +176,7 @@ export class SchoolsService {
         school: {
           include: {
             programs: { orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } },
-            announcements: {
-              orderBy: { createdAt: 'desc' },
-              take: 5,
-              select: { id: true, category: true, title: true, createdAt: true },
-            },
+            announcements: LATEST_ANNOUNCEMENTS,
           },
         },
       },
@@ -240,7 +237,7 @@ export class SchoolsService {
           }
         : null,
       programs: school?.programs ?? [],
-      announcements: school?.announcements ?? [],
+      announcements: (school?.announcements ?? []).map(dashboardAnnouncement),
       stats: {
         todayClasses: today.length,
         pendingDailyReports: pendingReports(today, reportedToday),
@@ -266,11 +263,7 @@ export class SchoolsService {
       where: { id: schoolId },
       include: {
         programs: { orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } },
-        announcements: {
-          orderBy: { createdAt: 'desc' },
-          take: 5,
-          select: { id: true, category: true, title: true, createdAt: true },
-        },
+        announcements: LATEST_ANNOUNCEMENTS,
       },
     });
     return {
@@ -288,7 +281,7 @@ export class SchoolsService {
         mouStatus: mouStatus(school.mouStartDate, school.mouEndDate),
       },
       programs: school.programs,
-      announcements: school.announcements,
+      announcements: school.announcements.map(dashboardAnnouncement),
       todaySchedule: await this.schedule.adminToday(schoolId),
     };
   }
@@ -631,4 +624,15 @@ async function uniqueSchoolCode(tx: Tx) {
     });
     if (!taken) return code;
   }
+}
+
+/** The dashboards' Announcements card: the five with the latest date (the day they are about). */
+const LATEST_ANNOUNCEMENTS = {
+  orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+  take: 5,
+  select: { id: true, category: true, customCategory: true, title: true, date: true, createdAt: true },
+} satisfies Prisma.School$announcementsArgs;
+
+function dashboardAnnouncement(a: { id: string; category: string; customCategory: string | null; title: string; date: Date; createdAt: Date }) {
+  return { id: a.id, category: a.category, customCategory: a.customCategory, title: a.title, date: a.date.toISOString().slice(0, 10), createdAt: a.createdAt };
 }

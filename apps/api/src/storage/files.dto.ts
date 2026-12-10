@@ -17,6 +17,7 @@ export const FILE_PURPOSES = [
   'STUDY_MATERIAL',
   'ASSIGNMENT_SHEET',
   'SUBMISSION',
+  'ANNOUNCEMENT_ATTACHMENT',
 ] as const satisfies readonly FilePurpose[];
 
 export class CreateUploadDto {
