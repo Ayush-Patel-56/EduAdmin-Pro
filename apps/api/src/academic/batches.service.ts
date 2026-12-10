@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { describeClassLevels, schoolClassLevels } from './academic-options.js';
 import { istToday, parseDate, toIsoDate } from '../common/dates.js';
 import type { BatchDto } from './academic.dto.js';
 import { duplicateAsConflict } from '../common/unique-violation.js';
@@ -98,7 +99,7 @@ export class BatchesService {
 
   async update(schoolId: string, batchId: string, dto: BatchDto) {
     const current = await this.find(schoolId, batchId);
-    const data = await this.validate(schoolId, dto, batchId);
+    const data = await this.validate(schoolId, dto, batchId, current.classLevel);
     return duplicateAsConflict(
       () =>
         this.prisma.$transaction(async (tx) => {
@@ -246,13 +247,23 @@ export class BatchesService {
     return batch;
   }
 
-  private async validate(schoolId: string, dto: BatchDto, exceptId?: string) {
+  /** `keepClassLevel`: the edited batch's class, kept even if the school no longer offers it. */
+  private async validate(schoolId: string, dto: BatchDto, exceptId?: string, keepClassLevel?: number | null) {
     const startDate = parseDate(dto.startDate, 'Start date');
     const endDate = dto.endDate ? parseDate(dto.endDate, 'End date') : null;
     if (endDate && endDate < startDate)
       throw new BadRequestException(
         'End date must be on or after the start date',
       );
+
+    // A batch is in one of the school's own classes (8th - 12th: Class 8 to Class 12).
+    if (dto.classLevel != null && dto.classLevel !== keepClassLevel) {
+      const { classes } = await this.prisma.school.findUniqueOrThrow({ where: { id: schoolId }, select: { classes: true } });
+      const levels = schoolClassLevels(classes);
+      if (!levels.includes(dto.classLevel)) {
+        throw new BadRequestException(`Class ${dto.classLevel} isn't one of this school's classes (${describeClassLevels(levels)})`);
+      }
+    }
 
     // Both lookups are scoped to this school, so ids from another school fail here
     // (and the composite foreign keys would reject them anyway).
