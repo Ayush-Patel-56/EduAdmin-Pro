@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { Dialog } from '@/components/ui/Dialog'
 import { ConfirmDialog, ErrorBanner, Field } from '@/components/ui/form'
 import { btnPrimary, btnSecondary, inputClass } from '@/components/ui/formStyles'
+import { batchClassOptions } from '@/features/academic/classLevels'
 import { useAcademicOptions, useInvalidateAcademic, type Batch, type Faculty } from '@/features/academic/api'
 import { ALL } from '@/features/academic/filters'
 import { formatDate } from '@/features/portal/format'
@@ -15,7 +16,7 @@ import { THEME_STYLES } from './theme'
 type Modal = { kind: 'form'; batch?: Batch } | { kind: 'delete'; batch: Batch } | null
 
 export function BatchesTab() {
-  const { schoolId, structure, filters } = useAdminContext()
+  const { schoolId, structure, filters, dashboard } = useAdminContext()
   const source = { kind: 'admin', schoolId } as const
   const invalidate = useInvalidateAcademic()
   const { data: batches, error, isPending } = useQuery({
@@ -121,6 +122,7 @@ export function BatchesTab() {
       {modal?.kind === 'form' && (
         <BatchDialog
           schoolId={schoolId}
+          schoolClasses={dashboard?.school.classes}
           batch={modal.batch}
           programs={programs}
           defaultProgramId={programFilter?.id}
@@ -158,11 +160,13 @@ type BatchDialogProps = {
   batch?: Batch
   programs: { id: string; name: string; isActive: boolean }[]
   defaultProgramId?: string
+  /** The school's classes ("8th" … "12th"); a batch's class level is one of them. */
+  schoolClasses?: string[]
   onSaved: () => Promise<unknown>
   onClose: () => void
 }
 
-function BatchDialog({ schoolId, batch, programs, defaultProgramId, onSaved, onClose }: BatchDialogProps) {
+function BatchDialog({ schoolId, schoolClasses, batch, programs, defaultProgramId, onSaved, onClose }: BatchDialogProps) {
   const { data: options } = useAcademicOptions()
   const { data: faculty } = useQuery({
     queryKey: [schoolId, 'faculty'],
@@ -178,6 +182,8 @@ function BatchDialog({ schoolId, batch, programs, defaultProgramId, onSaved, onC
     coordinatorId: batch?.coordinator?.id ?? '',
   })
   const [error, setError] = useState<string | null>(null)
+  // Only the school's own classes (8th - 12th: Class 8 to Class 12), plus this batch's current one.
+  const classLevels = batchClassOptions(schoolClasses, options?.classLevels ?? [6, 7, 8, 9, 10, 11, 12], batch?.classLevel)
   const [busy, setBusy] = useState(false)
   const set = <K extends keyof typeof values>(key: K, value: string) => {
     setValues((v) => ({ ...v, [key]: value }))
@@ -228,10 +234,10 @@ function BatchDialog({ schoolId, batch, programs, defaultProgramId, onSaved, onC
             <Field id="batch-name" label="Batch name *">
               <input id="batch-name" value={values.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Batch A / Grade 11-A" maxLength={60} autoFocus className={inputClass()} />
             </Field>
-            <Field id="batch-class" label="Class level">
+            <Field id="batch-class" label="Class level" hint={classLevels.length === 0 ? 'This school has no classes from 6th to 12th' : undefined}>
               <select id="batch-class" value={values.classLevel} onChange={(e) => set('classLevel', e.target.value)} className={inputClass()}>
                 <option value="">Select…</option>
-                {(options?.classLevels ?? [6, 7, 8, 9, 10, 11, 12]).map((c) => (
+                {classLevels.map((c) => (
                   <option key={c} value={c}>Class {c}</option>
                 ))}
               </select>

@@ -17,7 +17,7 @@ const base = assessmentsBase()
 
 /** Tests & Question Bank (PRD 5.11): the teacher's questions, and the tests of their batches with papers and results. */
 export function TestsPage() {
-  const { dashboard } = useTeacherContext()
+  const { dashboard, filters } = useTeacherContext()
   const [params, setParams] = useSearchParams()
   const tab: Tab = params.get('tab') === 'tests' || params.get('test') ? 'tests' : 'questions'
   const testId = params.get('test')
@@ -48,7 +48,7 @@ export function TestsPage() {
               ) : tab === 'questions' ? (
                 <QuestionBank base={base} options={options.data} variant="faculty" />
               ) : (
-                <TestsTable base={base} options={options.data} variant="faculty" facultyId={options.data.facultyId} onOpen={(id) => setParams({ tab: 'tests', test: id })} />
+                <TestsTable base={base} options={options.data} variant="faculty" facultyId={options.data.facultyId} sidebar={filters} onOpen={(id) => setParams({ tab: 'tests', test: id })} />
               )}
             </div>
           </>
