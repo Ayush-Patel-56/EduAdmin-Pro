@@ -1,3 +1,4 @@
+import { outsideBatch, type BatchSpan } from '../academic/batch-span.js';
 import {
   BadRequestException,
   ConflictException,
@@ -289,12 +290,10 @@ async function lockBatch(tx: Prisma.TransactionClient, schoolId: string, batchId
   return row;
 }
 
-const dayLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
-
 /** A report is for a day the batch ran: from its start date, up to its end date if it has one. */
-function withinBatch(date: Date, batch: { startDate: Date; endDate: Date | null }) {
-  if (date < batch.startDate) throw new BadRequestException(`This batch started on ${dayLabel.format(batch.startDate)}; pick a day from then`);
-  if (batch.endDate && date > batch.endDate) throw new BadRequestException(`This batch ended on ${dayLabel.format(batch.endDate)}; pick a day up to then`);
+function withinBatch(date: Date, batch: BatchSpan) {
+  const outside = outsideBatch(date, batch);
+  if (outside) throw new BadRequestException(outside);
 }
 
 function fields(dto: DailyReportDto) {
