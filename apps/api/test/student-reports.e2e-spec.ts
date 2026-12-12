@@ -259,7 +259,7 @@ describe('student reports on the database (e2e)', () => {
     await prisma.student.create({ data: { id: r1, schoolId: ids.school, fullName: 'Tara Sen', rollNumber: 'V01', batchId: b6, status: 'ACTIVE' } });
     const scope = { ...teacher, batchIds: [b6] };
     await expect(ratings.save(scope, { date: '2026-05-31', batchId: b6, ratings: [rate(r1, 4, 4, 4, 4)] } as never)).resolves.toEqual({ saved: 1 });
-    await expect(ratings.save(scope, { date: '2026-06-01', batchId: b6, ratings: [rate(r1, 4, 4, 4, 4)] } as never)).rejects.toThrow('Pick a day on or before the batch ended (31 May 2026)');
+    await expect(ratings.save(scope, { date: '2026-06-01', batchId: b6, ratings: [rate(r1, 4, 4, 4, 4)] } as never)).rejects.toThrow('This batch ended on 31 May 2026; pick a day up to then');
     expect(await prisma.dailyRating.count({ where: { studentId: r1 } })).toBe(1);
     await prisma.dailyRating.deleteMany({ where: { studentId: r1 } });
   });

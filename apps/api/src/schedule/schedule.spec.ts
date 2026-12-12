@@ -138,6 +138,17 @@ describe('ScheduleService: special classes', () => {
     expect(prisma.scheduleSlot.findFirst.mock.calls[0][0].where).toMatchObject({ dayOfWeek: 3, active: true });
   });
 
+  it("a special class is on a day its batch runs: not before it starts, nor after it ends", async () => {
+    const { service, prisma } = build();
+    prisma.batch.findFirst.mockResolvedValue({ name: 'Batch 1A', startDate: new Date('2026-10-19T00:00:00Z'), endDate: null });
+    await expect(service.createSpecialClass('school-1', 'u', special({ date: '2026-10-14' }))).rejects.toThrow(
+      /^This batch start(s|ed) on 19 Oct 2026; pick a day from then$/,
+    );
+    prisma.batch.findFirst.mockResolvedValue({ name: 'Batch 1A', startDate: new Date('2026-04-01T00:00:00Z'), endDate: new Date('2026-09-30T00:00:00Z') });
+    await expect(service.createSpecialClass('school-1', 'u', special({ date: '2026-10-14' }))).rejects.toThrow('This batch ended on 30 Sept 2026; pick a day up to then');
+    expect(prisma.specialClass.create).not.toHaveBeenCalled();
+  });
+
   it("a class with attendance keeps its batch and date", async () => {
     const { service, prisma } = build();
     prisma.specialClass.findFirst.mockResolvedValueOnce({ batchId: 'b1', date: new Date('2026-10-13T00:00:00Z'), _count: { occurrences: 1 } });
@@ -227,6 +238,8 @@ describe('ScheduleService.classesOn', () => {
     const where = prisma.scheduleSlot.findMany.mock.calls[0][0].where;
     expect(where).toMatchObject({ schoolId: 'school-1', facultyId: 'fac-1', batchId: { in: ['b1'] } });
     expect(where.OR[0]).toMatchObject({ dayOfWeek: 3, active: true, effectiveFrom: { lte: date } });
+    // A weekly class runs only while its batch does: none before the batch starts or after it ends.
+    expect(where.OR[0].batch).toEqual({ startDate: { lte: date }, OR: [{ endDate: null }, { endDate: { gte: date } }] });
     expect(where.OR[1]).toEqual({ occurrences: { some: { date } } });
     expect(prisma.specialClass.findMany.mock.calls[0][0].where).toMatchObject({
       schoolId: 'school-1',
