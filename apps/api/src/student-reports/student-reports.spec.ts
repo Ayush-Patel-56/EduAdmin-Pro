@@ -125,6 +125,22 @@ describe('Import student report: each row checked against the batch', () => {
     ]);
   });
 
+  it('negative marks (negative marking): a minus sign, typed or the Unicode one, down to minus the Max Marks', () => {
+    const at = (marks: string, maxMarks = '10') => checkSheet([{ rollNo: 'R01', name: 'Aarav Mehta', marks, maxMarks }], { id: 'b-mine', name: 'JEE A' }, roster, new Map(), null);
+    expect(at('-5').ready).toEqual([{ studentId: 's1', marks: -5, maxMarks: 10, attendance: null, remarks: null }]);
+    expect(at('−2.5').ready[0].marks).toBe(-2.5);
+    expect(at(' - 1.25 ').ready[0].marks).toBe(-1.25);
+    expect(at('-10').ready[0].marks).toBe(-10);
+    expect(Object.is(at('-0').ready[0].marks, 0)).toBe(true);
+    expect(at('-1,000', '1000').ready[0].marks).toBe(-1000);
+    expect(at('-10.5').rows[0].errors).toEqual(["Marks (-10.5) can't be less than minus Max Marks (-10)"]);
+    for (const bad of ['--5', '5-', '-', '-.5', '-1.234']) expect(at(bad).rows[0].errors).toEqual(['Marks must be a number with up to two decimals']);
+    // Only marks can be negative.
+    expect(at('5', '-10').rows[0].errors).toEqual(['Max Marks must be more than 0 and at most 10000']);
+    const attendance = checkSheet([{ rollNo: 'R01', name: 'Aarav Mehta', marks: '5', maxMarks: '10', attendance: '-5%' }], { id: 'b-mine', name: 'JEE A' }, roster, new Map(), null);
+    expect(attendance.rows[0].errors).toEqual(['Attendance must be a percentage from 0 to 100']);
+  });
+
   it('a student who already has marks for the term and subject is an update', () => {
     const prior = new Map([['s1', { batchId: 'b-mine', batchName: 'JEE A', enteredBy: 'Ms Rao' }]]);
     expect(checkSheet([{ rollNo: 'R01', name: 'Aarav Mehta', marks: '5', maxMarks: '10' }], { id: 'b-mine', name: 'JEE A' }, roster, prior, null).rows[0]).toMatchObject({ action: 'update', label: 'R01 · Aarav Mehta' });
@@ -240,6 +256,14 @@ describe('MarksService: access and writes', () => {
     await expect(service.saveProgress(admin, report({ subjects: [{ subject: 'Physics', marks: 6, maxMarks: 5 }] }))).rejects.toThrow("Physics: marks obtained can't be more than the total marks");
     const errors = validateSync(plainToInstance(ProgressReportDto, { ...reportBody, studentId: '5f0c9a35-1d6b-4f8e-9c7a-2b1e3d4c5a6b', subjects: [{ subject: 'Art', marks: -1, maxMarks: 0 }] }));
     expect(errors.map((e) => e.property)).toEqual(['subjects']);
+  });
+
+  it('a progress report keeps negative marks (negative marking), down to minus the total', async () => {
+    const body = (marks: number) => plainToInstance(ProgressReportDto, { ...reportBody, studentId: '5f0c9a35-1d6b-4f8e-9c7a-2b1e3d4c5a6b', subjects: [{ subject: 'Physics', marks, maxMarks: 50 }] });
+    expect(validateSync(body(-12.5))).toEqual([]);
+    expect(validateSync(body(-50))).toEqual([]);
+    const service = new MarksService(prismaMock() as unknown as PrismaService);
+    await expect(service.saveProgress(admin, report({ subjects: [{ subject: 'Physics', marks: -51, maxMarks: 50 }] }))).rejects.toThrow("Physics: marks obtained can't be less than minus the total marks (-50)");
   });
 
   it("a new report goes in the student's batch; a teacher of another batch is refused before anything changes", async () => {
@@ -425,9 +449,9 @@ describe('RatingsService (Student Ratings)', () => {
     const prisma = prismaMock();
     const service = new RatingsService(prisma as unknown as PrismaService);
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: new Date(`${istDay(1)}T00:00:00Z`) }]);
-    await expect(service.save(scope(), dto())).rejects.toThrow('Pick a day on or after the batch started');
+    await expect(service.save(scope(), dto())).rejects.toThrow(/^This batch starts on .+; pick a day from then$/);
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: new Date('2026-04-01T00:00:00Z'), endDate: new Date('2026-04-30T00:00:00Z') }]);
-    await expect(service.save(scope(), dto({ date: '2026-05-01' }))).rejects.toThrow('Pick a day on or before the batch ended (30 Apr 2026)');
+    await expect(service.save(scope(), dto({ date: '2026-05-01' }))).rejects.toThrow('This batch ended on 30 Apr 2026; pick a day up to then');
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: new Date('2026-04-01T00:00:00Z'), endDate: null }]).mockResolvedValueOnce([]);
     await expect(service.save(scope(), dto())).rejects.toBeInstanceOf(BadRequestException);
     const check = asSql(prisma.$queryRaw.mock.calls[3]);
@@ -444,7 +468,7 @@ describe('RatingsService (Student Ratings)', () => {
     prisma.$queryRaw.mockResolvedValueOnce([batch]).mockResolvedValueOnce([{ id: 's1' }]);
     await expect(service.save(scope(), dto({ date: '2026-04-30' }))).resolves.toEqual({ saved: 1 });
     prisma.$queryRaw.mockResolvedValueOnce([batch]);
-    await expect(service.save(scope(), dto({ date: '2026-05-01' }))).rejects.toThrow('Pick a day on or before the batch ended (30 Apr 2026)');
+    await expect(service.save(scope(), dto({ date: '2026-05-01' }))).rejects.toThrow('This batch ended on 30 Apr 2026; pick a day up to then');
     expect(prisma.$executeRaw).toHaveBeenCalledTimes(1);
   });
 
@@ -517,6 +541,41 @@ describe('StudentReportService: the hub', () => {
     expect(asAdmin.feedback.ownOnly).toBe(false);
     expect(p.dailyRating.findMany.mock.calls[1][0].where).not.toHaveProperty('facultyId');
     expect(p.ptmNote.findMany.mock.calls[1][0].where).not.toHaveProperty('facultyId');
+  });
+
+  it('term marks (uploaded sheets, progress reports) reach the 5-in-1 report; with no tests or classes the header uses them, and says so', async () => {
+    const prisma = prismaMock();
+    prisma.student.findFirst.mockResolvedValue({ id: 'st-1', fullName: 'Aarav', rollNumber: 'R01', admissionNumber: null, classLevel: null, status: 'ACTIVE', batchId: 'b-mine', batch: { id: 'b-mine', name: 'JEE A' }, program: null });
+    Object.assign(prisma, {
+      testResult: { findMany: vi.fn().mockResolvedValue([]) },
+      assignmentSubmission: { findMany: vi.fn().mockResolvedValue([]) },
+      testAnswer: { findMany: vi.fn().mockResolvedValue([]) },
+      attendanceRecord: { groupBy: vi.fn().mockResolvedValue([]) },
+      ptmNote: { count: vi.fn().mockResolvedValue(0), findMany: vi.fn().mockResolvedValue([]) },
+    });
+    Object.assign(prisma.dailyRating, { aggregate: vi.fn().mockResolvedValue({ _avg: {}, _count: { _all: 0 } }), groupBy: vi.fn().mockResolvedValue([]) });
+    prisma.studentMark.findMany.mockResolvedValue([
+      { term: 'TERM_1', subject: 'Physics', marks: '78.00', maxMarks: '100.00', attendance: '92.00', remarks: null },
+      { term: 'TERM_1', subject: 'Chemistry', marks: '64.00', maxMarks: '80.00', attendance: null, remarks: null },
+    ]);
+    prisma.progressReport.findMany.mockResolvedValue([{ term: 'TERM_1', teacherRemarks: 'Keep it up', principalRemarks: null }]);
+    const service = new StudentReportService(prisma as unknown as PrismaService);
+    const r = await service.report(admin, 'st-1');
+    const year = prisma.studentMark.findMany.mock.calls[0][0].where.academicYear;
+    expect(prisma.studentMark.findMany.mock.calls[0][0].where).toEqual({ schoolId: 'school-1', studentId: 'st-1', academicYear: year });
+    expect(prisma.progressReport.findMany.mock.calls[0][0].where).toEqual({ schoolId: 'school-1', studentId: 'st-1', academicYear: year });
+    expect(r.termMarks.terms).toHaveLength(1);
+    expect(r.termMarks.terms[0]).toMatchObject({ label: 'Term 1', marks: 142, maxMarks: 180, percent: 78.89, teacherRemarks: 'Keep it up' });
+    expect(r.summary).toMatchObject({ overallPercent: 78.89, grade: 'A', overallFrom: 'TERM_MARKS', attendanceRate: 92, attendanceFrom: 'REPORT_SHEETS', testsTaken: 0 });
+    expect(r.coverage.termMarks).toBe(2);
+    // A teacher sees only the marks entered in their batches, as on Progress Reports.
+    await service.report(teacher(), 'st-1');
+    expect(prisma.studentMark.findMany.mock.calls[1][0].where).toMatchObject({ batchId: { in: ['b-mine'] } });
+    // Nothing anywhere: every figure null, and no source claimed.
+    prisma.studentMark.findMany.mockResolvedValue([]);
+    const empty = await service.report(admin, 'st-1');
+    expect(empty.summary).toMatchObject({ overallPercent: null, overallFrom: null, attendanceRate: null, attendanceFrom: null });
+    expect(empty.termMarks).toEqual({ terms: [], overall: null, attendance: null });
   });
 
   it("a teacher searches only their batches; an inactive one (no batches) finds no one without a query", async () => {
