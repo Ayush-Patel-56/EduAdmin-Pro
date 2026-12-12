@@ -12,6 +12,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { RateLimitService } from './rate-limit/rate-limit.service.js';
 import { throttlerOptions } from './rate-limit/throttler.options.js';
 import { RecruitmentModule } from './recruitment/recruitment.module.js';
+import { SchoolFeaturesModule } from './school-features/school-features.module.js';
 import { SchoolsModule } from './schools/schools.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { StudentsModule } from './students/students.module.js';
@@ -42,6 +43,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
     RateLimitModule,
     AuthModule,
     SchoolsModule,
+    SchoolFeaturesModule,
     AcademicModule,
     CurriculumModule,
     RecruitmentModule,

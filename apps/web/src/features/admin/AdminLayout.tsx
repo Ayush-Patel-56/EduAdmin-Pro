@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Building2 } from 'lucide-react'
@@ -11,6 +11,7 @@ import { searchStudents } from '@/features/students/api'
 import { useStructure } from '@/features/academic/api'
 import { useAcademicFilters } from '@/features/academic/filters'
 import { BatchSelect, ProgramSelect } from '@/features/portal/Selectors'
+import { visibleNav } from '@/features/school-features/catalog'
 import { adminExtraSections, adminNav } from './nav'
 import type { AdminContext } from './adminContext'
 import { AdminProfileMenu } from './AdminProfileMenu'
@@ -39,6 +40,10 @@ function AdminShell({ me, schoolId }: { me: Me; schoolId: string }) {
   const schools = adminSchools(me)
   const schoolName = schools.find((s) => s.schoolId === schoolId)?.schoolName ?? null
   const searchRemote = useCallback((q: string) => searchStudents({ kind: 'admin', schoolId }, q), [schoolId])
+  // Pages of tools the school has turned off leave the sidebar and search.
+  const disabled = dashboard?.school.disabledFeatures
+  const nav = useMemo(() => visibleNav(adminNav, 'admin', disabled), [disabled])
+  const extraPages = useMemo(() => visibleNav(adminExtraSections, 'admin', disabled), [disabled])
 
   async function switchSchool(id: string) {
     if (id === schoolId) return
@@ -63,8 +68,8 @@ function AdminShell({ me, schoolId }: { me: Me; schoolId: string }) {
       roleLabel="Admin"
       defaultAccent="INDIGO"
       basePath="/management"
-      nav={adminNav}
-      extraPages={adminExtraSections}
+      nav={nav}
+      extraPages={extraPages}
       avatarClassName="bg-emerald-600"
       searchRemote={searchRemote}
       renderProfileMenu={({ close, openPreferences, openProfilePicture }) => (

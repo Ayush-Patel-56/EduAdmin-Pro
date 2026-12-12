@@ -3,11 +3,13 @@ import { AccessService } from '../academic/access.service.js';
 import { Auth, type AuthContext, SessionGuard } from '../auth/session.guard.js';
 import { AgendaItemDto, AgendaStateDto, MeetingDto, MeetingQuery } from './meetings.dto.js';
 import { MeetingsService } from './meetings.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
 /** Meetings (PRD 4.14): admins only. Every route checks the caller is an admin of :schoolId first. */
 @Controller('schools/:schoolId/meetings')
+@RequiresFeature(SchoolFeature.MEETINGS)
 @UseGuards(SessionGuard)
 export class MeetingsController {
   constructor(

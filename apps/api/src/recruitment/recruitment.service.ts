@@ -24,6 +24,8 @@ import type {
   JobRequirementDto,
 } from './recruitment.dto.js';
 import { ACTIVE_STAGES, PIPELINE_STAGES } from './recruitment-options.js';
+import { FeatureDisabledException, SchoolFeature } from '../school-features/school-features.js';
+import { SchoolFeaturesService } from '../school-features/school-features.service.js';
 
 type Tx = Prisma.TransactionClient;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -138,12 +140,18 @@ export class RecruitmentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: AccessService,
+    private readonly features: SchoolFeaturesService,
   ) {}
 
-  /** The caller's admin schools, or just `schoolId` if it is one of them. */
+  /**
+   * The caller's admin schools that use Recruitment, or just `schoolId` if it is one of them.
+   * Every read and write goes through here, so a school with Recruitment turned off is out
+   * of reach everywhere: its jobs and candidates drop out of the lists, and naming it is refused.
+   */
   async scope(userId: string, schoolId?: string) {
-    const ids = await this.access.adminSchoolIds(userId);
-    if (ids.length === 0) {
+    const all = await this.access.adminSchoolIds(userId);
+    const ids = await this.features.enabledAmong(all, SchoolFeature.RECRUITMENT);
+    if (all.length === 0) {
       // Teacher accounts never reach recruitment; an admin without schools just sees nothing.
       const user = await this.prisma.user.findUniqueOrThrow({
         where: { id: userId },
@@ -153,8 +161,10 @@ export class RecruitmentService {
         throw new ForbiddenException('Recruitment is for school admins');
     }
     if (schoolId) {
-      if (!ids.includes(schoolId))
+      if (!all.includes(schoolId))
         throw new NotFoundException('School not found');
+      if (!ids.includes(schoolId))
+        throw new FeatureDisabledException(SchoolFeature.RECRUITMENT);
       return [schoolId];
     }
     return ids;

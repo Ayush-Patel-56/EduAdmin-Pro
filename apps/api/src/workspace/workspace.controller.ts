@@ -24,6 +24,7 @@ import {
   WorkspaceQuery,
 } from './workspace.dto.js';
 import { WorkspaceService } from './workspace.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
@@ -46,6 +47,7 @@ export class WorkspaceOptionsController {
  * teacher may use always come from their own membership and assignments.
  */
 @Controller('teacher/workspace')
+@RequiresFeature(SchoolFeature.STUDY_MATERIAL)
 @UseGuards(SessionGuard)
 export class TeacherWorkspaceController {
   constructor(
@@ -134,6 +136,7 @@ export class TeacherWorkspaceController {
 
 /** Admins see and preview what faculty uploaded (read-only). */
 @Controller('schools/:schoolId/workspace')
+@RequiresFeature(SchoolFeature.STUDY_MATERIAL)
 @UseGuards(SessionGuard)
 export class AdminWorkspaceController {
   constructor(

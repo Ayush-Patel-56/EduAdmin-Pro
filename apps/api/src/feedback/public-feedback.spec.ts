@@ -7,7 +7,7 @@ import { PublicFeedbackService, STUDENT_COOLDOWN_MS } from './public-feedback.se
 
 const TOKEN = 'a'.repeat(43);
 const NOW = new Date('2026-10-30T04:00:00Z'); // 09:30 IST, 30 Oct
-const LINK = { id: 'link-1', schoolId: 'school-1', batchId: 'batch-1', active: true, school: { name: 'Sunrise Academy' }, batch: { name: 'JEE A' } };
+const LINK = { id: 'link-1', schoolId: 'school-1', batchId: 'batch-1', active: true, school: { name: 'Sunrise Academy', disabledFeatures: [] as string[] }, batch: { name: 'JEE A' } };
 const dto = (over: Partial<StudentFeedbackDto> = {}): StudentFeedbackDto =>
   ({ studentId: 'stu-1', facultyId: 'fac-1', rating: 4, comment: 'Explains kinematics clearly.', ...over }) as StudentFeedbackDto;
 
@@ -31,6 +31,14 @@ function build() {
 }
 
 describe('PublicFeedbackService', () => {
+  it('a school with Feedback turned off takes none through its links', async () => {
+    const { prisma, service } = build();
+    prisma.feedbackLink.findUnique.mockResolvedValue({ ...LINK, school: { name: 'Sunrise Academy', disabledFeatures: ['FEEDBACK'] } });
+    await expect(service.form(TOKEN)).rejects.toThrow("This feedback link isn't active");
+    await expect(service.submit(TOKEN, dto())).rejects.toThrow("This feedback link isn't active");
+    expect(prisma.feedback.create).not.toHaveBeenCalled();
+  });
+
   it("the form lists only the batch's active students (id and name) and its non-inactive teachers", async () => {
     const { prisma, service } = build();
     const form = await service.form(TOKEN);

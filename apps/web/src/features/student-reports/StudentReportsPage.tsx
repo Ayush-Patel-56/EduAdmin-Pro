@@ -9,6 +9,7 @@ import { pct, reportsBase, sourceNote, useReportOptions, useStudentReport, useSt
 import { ClassOverview } from './ClassOverview'
 import { exportReportCsv, exportReportPdf, exportReportXlsx } from './exportReport'
 import { ImportResultsDialog } from './ImportResultsDialog'
+import { useFeatureOn } from '@/features/school-features/useSchoolFeatures'
 import { AnalysisSection, FeedbackSection, MistakesSection, PerformanceSection, TopicsSection } from './ReportSections'
 import { Empty, GradePill, Spinner } from './ui'
 import { selectClass, toolButton } from './styles'
@@ -67,6 +68,8 @@ function Hub({ base, assessments, school }: { base: string; assessments: string;
   const report = useStudentReport(base, studentId, yearParam)
   const [section, setSection] = useState<Section>('performance')
   const [importing, setImporting] = useState(false)
+  // Importing reads the Tests tool's results, so it goes when Tests is turned off.
+  const testsOn = useFeatureOn('TESTS')
   const [exporting, setExporting] = useState(false)
   const [pdfBusy, setPdfBusy] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
@@ -107,7 +110,7 @@ function Hub({ base, assessments, school }: { base: string; assessments: string;
             <select id="sr-year" value={r?.year.year ?? yearParam ?? options.data?.currentYear ?? ''} onChange={(e) => setYear(Number(e.target.value))} className={selectClass} disabled={!options.data}>
               {options.data?.years.map((y) => <option key={y.year} value={y.year}>{y.label}</option>)}
             </select>
-            {options.data?.canWrite && (
+            {options.data?.canWrite && testsOn && (
               <button type="button" onClick={() => setImporting(true)} className={toolButton}><Upload className="size-4" /> Import Test Results</button>
             )}
             <button type="button" onClick={() => setExporting(true)} disabled={!r} className={toolButton}><Download className="size-4" /> Export Excel/CSV</button>

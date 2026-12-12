@@ -99,9 +99,10 @@ export class PublicFeedbackService {
     if (!TOKEN_SHAPE.test(token)) throw new NotFoundException(NOT_ACTIVE);
     const link = await db.feedbackLink.findUnique({
       where: { token },
-      select: { schoolId: true, batchId: true, active: true, school: { select: { name: true } }, batch: { select: { name: true } } },
+      select: { schoolId: true, batchId: true, active: true, school: { select: { name: true, disabledFeatures: true } }, batch: { select: { name: true } } },
     });
-    if (!link?.active) throw new NotFoundException(NOT_ACTIVE);
+    // A school that turned Feedback off stops taking student feedback through its links too.
+    if (!link?.active || link.school.disabledFeatures.includes('FEEDBACK')) throw new NotFoundException(NOT_ACTIVE);
     return link;
   }
 }

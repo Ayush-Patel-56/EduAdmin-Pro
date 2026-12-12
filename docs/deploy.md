@@ -136,6 +136,20 @@ Once the production web address exists (the first release prints it as `web orig
 - **The cron has the function's default time limit.** `apps/api/vercel.json` sets no `maxDuration`, so the digest run gets Vercel's default for a function with Fluid compute (on by default): 300 seconds (5 minutes) on Hobby, which is also the Hobby maximum (checked against [Vercel's docs](https://vercel.com/docs/functions/configuring-functions/duration) on 2026-10-21). A run that is cut off leaves its unsent digests to the next run. After the first real digest run, look at its duration in the Vercel logs (project `eduadmin-api` → Logs, filter on `/api/internal/cron/digest`) and check that it is well under that limit.
 - On Pro, change `apps/api/vercel.json` to one entry, `*/10 13-18 * * *` (UTC). Nothing else changes.
 
+## Feature controls (`20261212090000_school_features`)
+
+- A school's owner turns optional tools on or off from **Academic Planning → Schools → Features**. Other admins can see the settings but can't change them.
+  - The optional tools: Curriculum, Recruitment, Student Reports, Daily Reports, Student Ratings, Fee Management, Tests & Question Bank, Attendance, Feedback, Counseling, PTM Notes, Meetings, and Study Material & Assignments.
+  - Always on: Dashboard, Academic Planning, Students, Teacher Portal and Calendar.
+- What happens when a tool is turned off:
+  - Its pages leave the admin and teacher sidebars, and a direct link says it's turned off.
+  - The API refuses its routes with `403 FEATURE_DISABLED`. Those controllers are marked `@RequiresFeature`, and one global interceptor enforces it.
+  - Recruitment drops the school from every list, and the school's student feedback links stop working.
+  - Nothing is deleted. Turning the tool back on brings everything back.
+- The migration only adds the `SchoolFeature` enum and `School.disabledFeatures`, which defaults to an empty list. It runs in a transaction with `lock_timeout = 10s`.
+  - Every existing school keeps every tool, so there is nothing to check before deploying.
+  - Order as usual: migration → API → web. The previous API never reads the column, so it keeps working, and rolling the API back is safe. Tools turned off in the meantime are enforced again once the new API is back.
+
 ## Passwords (`20261101090000_password_reset`)
 
 A new table only (`PasswordResetToken`), in a transaction with `lock_timeout = 10s`, so there is nothing to check before deploying.

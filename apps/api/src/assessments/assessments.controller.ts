@@ -5,11 +5,13 @@ import type { Actor } from './actor.js';
 import { PaperDto, QuestionDto, QuestionImportDto, QuestionQuery, ResultsDto, TestDto, TestQuery, TestStatusDto } from './assessments.dto.js';
 import { QuestionsService } from './questions.service.js';
 import { TestsService } from './tests.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
 /** Tests & Question Bank for admins (PRD 4.10). Every route checks the caller is an admin of :schoolId first. */
 @Controller('schools/:schoolId/assessments')
+@RequiresFeature(SchoolFeature.TESTS)
 @UseGuards(SessionGuard)
 export class AdminAssessmentsController {
   constructor(
@@ -117,6 +119,7 @@ export class AdminAssessmentsController {
  * batches, and the bank they change is their own.
  */
 @Controller('teacher/assessments')
+@RequiresFeature(SchoolFeature.TESTS)
 @UseGuards(SessionGuard)
 export class TeacherAssessmentsController {
   constructor(

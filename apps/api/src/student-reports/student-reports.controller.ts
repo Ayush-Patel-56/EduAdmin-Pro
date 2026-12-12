@@ -19,6 +19,7 @@ import {
   StudentSearchQuery,
   YearQuery,
 } from './student-reports.dto.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
@@ -28,6 +29,7 @@ const Id = (name: string) => Param(name, ParseUUIDPipe);
  * services scope every read and write to that school.
  */
 @Controller('schools/:schoolId/student-reports')
+@RequiresFeature(SchoolFeature.STUDENT_REPORTS)
 @UseGuards(SessionGuard)
 export class AdminStudentReportsController {
   constructor(
@@ -110,6 +112,7 @@ export class AdminStudentReportsController {
 
 /** The same for faculty (PRD 5.4, 5.6): the school always comes from the teacher's membership, and only their batches are in reach. */
 @Controller('teacher/student-reports')
+@RequiresFeature(SchoolFeature.STUDENT_REPORTS)
 @UseGuards(SessionGuard)
 export class TeacherStudentReportsController {
   constructor(
@@ -187,6 +190,7 @@ export class TeacherStudentReportsController {
 
 /** Student Ratings (PRD 5.7), faculty only: there is no admin route (admins read ratings in the 5-in-1 report). */
 @Controller('teacher/daily-ratings')
+@RequiresFeature(SchoolFeature.STUDENT_RATINGS)
 @UseGuards(SessionGuard)
 export class TeacherRatingsController {
   constructor(

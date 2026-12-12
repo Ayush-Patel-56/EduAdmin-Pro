@@ -13,6 +13,7 @@ import {
   type TeacherStudentDetail,
 } from '@/features/students/api'
 import { COUNSELING_STATUS_LABELS, COUNSELING_TYPE_LABELS, useTeacherSessions } from '@/features/counseling/api'
+import { useFeatureOn } from '@/features/school-features/useSchoolFeatures'
 import { useTeacherContext } from './useTeacherDashboard'
 
 const pill =
@@ -250,8 +251,13 @@ function StudentDetailView({ student }: { student: TeacherStudentDetail }) {
   )
 }
 
-/** The sessions this teacher held with the student (their own notes only). */
+/** Left out when the school has Counseling turned off. */
 function CounselingNotes({ studentId }: { studentId: string }) {
+  return useFeatureOn('COUNSELING') ? <CounselingNotesCard studentId={studentId} /> : null
+}
+
+/** The sessions this teacher held with the student (their own notes only). */
+function CounselingNotesCard({ studentId }: { studentId: string }) {
   const sessions = useTeacherSessions({ studentId })
   return (
     <Card title="Counseling Notes">

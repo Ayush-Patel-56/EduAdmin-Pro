@@ -31,6 +31,7 @@ import { downloadCv } from './cv'
 import { EditFacultyDialog } from './EditFacultyDialog'
 import { FacultyProfileDialog } from './FacultyProfileDialog'
 import { UploadsDialog } from './UploadsDialog'
+import { useFeatureOn } from '@/features/school-features/useSchoolFeatures'
 import { UploadsLinks } from './UploadsLinks'
 
 const STATUS_BADGE: Record<FacultyStatus, string> = {
@@ -80,6 +81,9 @@ export function TeacherPortalPage() {
   useDismiss(filterRef, filterOpen, closeFilter)
   const [importing, setImporting] = useState(false)
   const [uploads, setUploads] = useState<'materials' | 'assignments' | null>(null)
+  // Tools the school has turned off drop out of the overview.
+  const materialsOn = useFeatureOn('STUDY_MATERIAL')
+  const counselingOn = useFeatureOn('COUNSELING')
   const [editing, setEditing] = useState<FacultyDetail | null>(null)
   const [deleting, setDeleting] = useState<DirectoryRow | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -133,11 +137,11 @@ export function TeacherPortalPage() {
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={UserRound} label="Total Faculty" value={k?.totalFaculty} />
         <Kpi icon={GraduationCap} label="Active Batches Covered" value={k?.activeBatchesCovered} />
-        <Kpi icon={FileText} label="Materials Uploaded" value={k?.materialsUploaded} />
-        <Kpi icon={MessageSquare} label="Counseling Sessions Logged" value={k?.counselingSessions} />
+        {materialsOn && <Kpi icon={FileText} label="Materials Uploaded" value={k?.materialsUploaded} />}
+        {counselingOn && <Kpi icon={MessageSquare} label="Counseling Sessions Logged" value={k?.counselingSessions} />}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className={`mt-6 grid gap-6 ${materialsOn || counselingOn ? 'xl:grid-cols-[minmax(0,1fr)_400px]' : ''}`}>
         <Card
           title="Faculty Directory"
           action={
@@ -223,8 +227,8 @@ export function TeacherPortalPage() {
           )}
         </Card>
 
-        <div className="space-y-6">
-          <Card
+        {(materialsOn || counselingOn) && <div className="space-y-6">
+          {materialsOn && <Card
             title="Recent Study Material Uploads"
             action={<UploadsLinks onOpen={setUploads} />}
           >
@@ -249,9 +253,9 @@ export function TeacherPortalPage() {
                 ))}
               </ul>
             )}
-          </Card>
+          </Card>}
 
-          <Card
+          {counselingOn && <Card
             title="Recent Counseling Logs"
             action={
               <FloatingMenu label="Counseling options">
@@ -280,8 +284,8 @@ export function TeacherPortalPage() {
                 ))}
               </ul>
             )}
-          </Card>
-        </div>
+          </Card>}
+        </div>}
       </div>
 
       {importing && <ImportFacultyDialog schoolId={schoolId} onImported={refresh} onClose={() => setImporting(false)} />}

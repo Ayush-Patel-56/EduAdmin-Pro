@@ -11,6 +11,8 @@ import type { Actor } from './audit.js';
 import { RecruitmentController } from './recruitment.controller.js';
 import type { CandidateDto } from './recruitment.dto.js';
 import { lockRow, RecruitmentService } from './recruitment.service.js';
+import type { SchoolFeaturesService } from '../school-features/school-features.service.js';
+import { FeatureDisabledException } from '../school-features/school-features.js';
 
 const auth = { userId: 'user-1', sessionId: 's', activeSchoolId: null };
 const actor: Actor = { userId: 'user-1', name: 'Asha', ip: null, userAgent: null };
@@ -75,7 +77,9 @@ const build = (accountType: 'ADMIN' | 'TEACHER', schoolIds: string[]) => {
   const access = {
     adminSchoolIds: vi.fn().mockResolvedValue(schoolIds),
   } as unknown as AccessService;
-  const recruitment = new RecruitmentService(prisma, access);
+  // Every school has Recruitment on unless a test says otherwise.
+  const features = { enabledAmong: vi.fn(async (ids: string[]) => ids) } as unknown as SchoolFeaturesService;
+  const recruitment = new RecruitmentService(prisma, access, features);
   return { recruitment, controller: new RecruitmentController(recruitment), ...rest };
 };
 
@@ -415,5 +419,25 @@ describe('RecruitmentService: an appraisal’s teacher must be from its school (
       expect.objectContaining({ where: { id: FOREIGN, schoolId: MINE } }),
     );
     expect(tx.teacherAppraisal.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('RecruitmentService.scope with Recruitment turned off', () => {
+  const make = (offAt: string[]) => {
+    const access = { adminSchoolIds: vi.fn().mockResolvedValue(['s1', 's2']) } as unknown as AccessService;
+    const features = {
+      enabledAmong: vi.fn(async (ids: string[]) => ids.filter((x) => !offAt.includes(x))),
+    } as unknown as SchoolFeaturesService;
+    return new RecruitmentService({} as PrismaService, access, features);
+  };
+
+  it("leaves the school out of everything listed across the admin's schools", async () => {
+    await expect(make(['s1']).scope('u1')).resolves.toEqual(['s2']);
+  });
+
+  it('refuses the school by name with FEATURE_DISABLED, and still 404s a school that is not theirs', async () => {
+    await expect(make(['s1']).scope('u1', 's1')).rejects.toBeInstanceOf(FeatureDisabledException);
+    await expect(make(['s1']).scope('u1', 's2')).resolves.toEqual(['s2']);
+    await expect(make(['s1']).scope('u1', 's9')).rejects.toBeInstanceOf(NotFoundException);
   });
 });

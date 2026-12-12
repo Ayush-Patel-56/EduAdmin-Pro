@@ -19,6 +19,7 @@ import { AnnouncementList } from '@/features/portal/Announcements'
 import { formatDate, formatLongDate } from '@/features/portal/format'
 import { SPECIAL_TYPE_LABELS } from '@/features/schedule/api'
 import { todayIst } from '@/lib/dates'
+import type { SchoolFeature } from '@/features/school-features/catalog'
 import { useTeacherContext, useTeacherDashboard, type TeacherDashboard } from './useTeacherDashboard'
 
 export function TeacherDashboardPage() {
@@ -39,6 +40,10 @@ export function TeacherDashboardPage() {
   }
 
   const { stats } = dashboard
+  // Cards and shortcuts for tools the school has turned off are left out.
+  const off = dashboard.school?.disabledFeatures ?? []
+  const on = (feature: SchoolFeature) => !off.includes(feature)
+  const quickActions = on('DAILY_REPORTS') || on('STUDY_MATERIAL')
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -48,12 +53,14 @@ export function TeacherDashboardPage() {
             {formatLongDate(today)} • You have {stats.todayClasses} class{stats.todayClasses === 1 ? '' : 'es'} today
           </p>
         </div>
-        <Link
-          to="/teacher/daily-report"
-          className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-hover"
-        >
-          <Plus className="size-4" /> Add Class Note
-        </Link>
+        {on('DAILY_REPORTS') && (
+          <Link
+            to="/teacher/daily-report"
+            className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-hover"
+          >
+            <Plus className="size-4" /> Add Class Note
+          </Link>
+        )}
       </div>
 
       <div className="mt-8 grid gap-4 xl:grid-cols-3">
@@ -68,15 +75,17 @@ export function TeacherDashboardPage() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat dark icon={Calendar} value={stats.todayClasses} label="Today's Classes" />
-        <Stat
-          icon={TriangleAlert}
-          iconClass="bg-amber-50 text-amber-500"
-          className="border-l-4 border-l-amber-400"
-          value={stats.pendingDailyReports}
-          label="Pending Daily Reports"
-        />
-        <Stat icon={CircleCheck} iconClass="bg-blue-50 text-blue-600" value={stats.assignmentsToGrade} label="Assignments to Grade" />
-        <Stat icon={ClipboardList} iconClass="bg-purple-50 text-purple-600" value={stats.upcomingTests} label="Upcoming Tests" />
+        {on('DAILY_REPORTS') && (
+          <Stat
+            icon={TriangleAlert}
+            iconClass="bg-amber-50 text-amber-500"
+            className="border-l-4 border-l-amber-400"
+            value={stats.pendingDailyReports}
+            label="Pending Daily Reports"
+          />
+        )}
+        {on('STUDY_MATERIAL') && <Stat icon={CircleCheck} iconClass="bg-blue-50 text-blue-600" value={stats.assignmentsToGrade} label="Assignments to Grade" />}
+        {on('TESTS') && <Stat icon={ClipboardList} iconClass="bg-purple-50 text-purple-600" value={stats.upcomingTests} label="Upcoming Tests" />}
       </div>
 
       <div className="mt-8 grid gap-6 xl:grid-cols-3">
@@ -87,20 +96,26 @@ export function TeacherDashboardPage() {
               View Full Week
             </Link>
           </div>
-          <TodaySchedule rows={dashboard.todaySchedule} />
+          <TodaySchedule rows={dashboard.todaySchedule} attendance={on('ATTENDANCE')} />
         </section>
 
         <div className="space-y-6">
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="mb-4 text-base font-bold text-slate-900">Quick Actions</h2>
-            <div className="space-y-3">
-              <QuickAction to="/teacher/daily-report" icon={ClipboardList} iconClass="text-slate-700" label="Submit Daily Report" />
-              <QuickAction to="/teacher/courses" icon={BookOpen} iconClass="text-emerald-600" label="Upload Material" />
-              <QuickAction to="/teacher/assignments" icon={Plus} iconClass="text-amber-500" label="Create Assignment" />
-            </div>
-          </section>
+          {quickActions && (
+            <section className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="mb-4 text-base font-bold text-slate-900">Quick Actions</h2>
+              <div className="space-y-3">
+                {on('DAILY_REPORTS') && <QuickAction to="/teacher/daily-report" icon={ClipboardList} iconClass="text-slate-700" label="Submit Daily Report" />}
+                {on('STUDY_MATERIAL') && (
+                  <>
+                    <QuickAction to="/teacher/courses" icon={BookOpen} iconClass="text-emerald-600" label="Upload Material" />
+                    <QuickAction to="/teacher/assignments" icon={Plus} iconClass="text-amber-500" label="Create Assignment" />
+                  </>
+                )}
+              </div>
+            </section>
+          )}
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
+          {on('FEEDBACK') && <section className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
                 <MessageSquareText className="size-5 text-purple-500" /> Feedback from Admin
@@ -121,7 +136,7 @@ export function TeacherDashboardPage() {
                 ))}
               </ul>
             )}
-          </section>
+          </section>}
         </div>
       </div>
     </>
@@ -201,7 +216,7 @@ function Stat({ icon: Icon, value, label, dark, iconClass = '', className = '' }
   )
 }
 
-function TodaySchedule({ rows }: { rows: TeacherDashboard['todaySchedule'] }) {
+function TodaySchedule({ rows, attendance }: { rows: TeacherDashboard['todaySchedule']; attendance: boolean }) {
   if (rows.length === 0) {
     return (
       <p className="mt-4 ml-5 border-l-2 border-slate-200 py-1 pl-8 text-sm text-slate-400 italic">
@@ -226,12 +241,14 @@ function TodaySchedule({ rows }: { rows: TeacherDashboard['todaySchedule'] }) {
             <p className="mt-1 text-base font-bold text-slate-900">{r.className}</p>
             <p className="mt-1 text-xs text-slate-500">{[r.batch, r.subject !== r.className ? r.subject : null, r.room].filter(Boolean).join(' • ')}</p>
           </div>
-          <Link
-            to={`/teacher/attendance?date=${todayIst()}&class=${encodeURIComponent(r.id)}`}
-            className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink-hover"
-          >
-            Mark Attendance
-          </Link>
+          {attendance && (
+            <Link
+              to={`/teacher/attendance?date=${todayIst()}&class=${encodeURIComponent(r.id)}`}
+              className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink-hover"
+            >
+              Mark Attendance
+            </Link>
+          )}
         </li>
       ))}
     </ol>

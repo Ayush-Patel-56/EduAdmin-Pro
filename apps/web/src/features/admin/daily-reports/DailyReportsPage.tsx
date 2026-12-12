@@ -12,6 +12,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { adminReportsPath, classLine, dateTimeIst, longDay, STATUS_TABS, timeIst, useAdminReports, type AdminDay, type ReportStatus } from '@/features/daily-reports/api'
 import { ReportTab, ReportTabBar, StatusPill } from '@/features/daily-reports/ui'
 import { ProgressReports } from '@/features/student-reports/ProgressReports'
+import { useFeatureOn } from '@/features/school-features/useSchoolFeatures'
 import { useAdminContext } from '../adminContext'
 import { exportReportsCsv, exportReportsPdf, printReport } from './exportDailyReports'
 
@@ -20,7 +21,10 @@ type Tab = 'daily' | 'progress'
 /** Daily Reports (PRD 4.8): what each teacher reported for a day, and student progress reports. */
 export function DailyReportsPage() {
   const [params, setParams] = useSearchParams()
-  const tab: Tab = params.get('tab') === 'progress' ? 'progress' : 'daily'
+  // The page stays while either tool is on and shows only the tabs that are.
+  const dailyOn = useFeatureOn('DAILY_REPORTS')
+  const progressOn = useFeatureOn('STUDENT_REPORTS')
+  const tab: Tab = !dailyOn || (progressOn && params.get('tab') === 'progress') ? 'progress' : 'daily'
   const select = (next: Tab) => {
     const p = new URLSearchParams(params)
     if (next === 'daily') p.delete('tab')
@@ -30,8 +34,8 @@ export function DailyReportsPage() {
   return (
     <>
       <ReportTabBar label="Daily Reports">
-        <ReportTab active={tab === 'daily'} onClick={() => select('daily')} icon={ClipboardList} label="Daily Teacher Reports" />
-        <ReportTab active={tab === 'progress'} onClick={() => select('progress')} icon={Award} label="Student Progress Reports" />
+        {dailyOn && <ReportTab active={tab === 'daily'} onClick={() => select('daily')} icon={ClipboardList} label="Daily Teacher Reports" />}
+        {progressOn && <ReportTab active={tab === 'progress'} onClick={() => select('progress')} icon={Award} label="Student Progress Reports" />}
       </ReportTabBar>
       {tab === 'daily' ? <DailyTeacherReports /> : <AdminProgressReports />}
     </>

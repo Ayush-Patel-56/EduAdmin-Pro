@@ -3,11 +3,13 @@ import { AccessService } from '../academic/access.service.js';
 import { Auth, type AuthContext, SessionGuard } from '../auth/session.guard.js';
 import { AdminReportQuery, DailyReportDto, ReportFlagDto } from './daily-reports.dto.js';
 import { DailyReportsService } from './daily-reports.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
 /** Daily Teacher Reports (PRD 4.8): admins read, flag and delete reports. Every route checks the caller is an admin of :schoolId first. */
 @Controller('schools/:schoolId/daily-reports')
+@RequiresFeature(SchoolFeature.DAILY_REPORTS)
 @UseGuards(SessionGuard)
 export class AdminDailyReportsController {
   constructor(
@@ -36,6 +38,7 @@ export class AdminDailyReportsController {
 
 /** The faculty Daily Class Report (PRD 5.6): a teacher's own reports. The school always comes from their membership. */
 @Controller('teacher/daily-reports')
+@RequiresFeature(SchoolFeature.DAILY_REPORTS)
 @UseGuards(SessionGuard)
 export class TeacherDailyReportsController {
   constructor(

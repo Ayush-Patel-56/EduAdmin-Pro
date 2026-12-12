@@ -7,6 +7,7 @@ import type { Me } from '@/features/auth/types'
 import type { MouStatus } from '@/features/admin/useDashboard'
 import type { Announcement } from '@/features/portal/Announcements'
 import type { SpecialClassType } from '@/features/schedule/api'
+import type { SchoolFeature } from '@/features/school-features/catalog'
 
 export type TeacherDashboard = {
   school: {
@@ -18,6 +19,8 @@ export type TeacherDashboard = {
     mouStartDate: string | null
     mouEndDate: string | null
     mouStatus: MouStatus
+    /** Optional tools the school has turned off. */
+    disabledFeatures: SchoolFeature[]
   } | null
   programs: { id: string; name: string }[]
   announcements: Announcement[]

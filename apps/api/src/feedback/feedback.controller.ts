@@ -12,11 +12,13 @@ import {
 } from './feedback.dto.js';
 import { FeedbackLinksService } from './feedback-links.service.js';
 import { FeedbackService } from './feedback.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
 /** Feedback Management (PRD 4.12). Every route checks the caller is an admin of :schoolId first. */
 @Controller('schools/:schoolId/feedback')
+@RequiresFeature(SchoolFeature.FEEDBACK)
 @UseGuards(SessionGuard)
 export class AdminFeedbackController {
   constructor(
@@ -83,6 +85,7 @@ export class AdminFeedbackController {
 
 /** The faculty Feedback page (PRD 5.13). The school always comes from the teacher's membership. */
 @Controller('teacher/feedback')
+@RequiresFeature(SchoolFeature.FEEDBACK)
 @UseGuards(SessionGuard)
 export class TeacherFeedbackController {
   constructor(

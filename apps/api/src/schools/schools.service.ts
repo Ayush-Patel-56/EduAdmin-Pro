@@ -211,7 +211,7 @@ export class SchoolsService {
           })
         : [],
       // The latest feedback from management to them (or to all faculty), while they're active.
-      school && faculty && faculty.status !== 'INACTIVE'
+      school && faculty && faculty.status !== 'INACTIVE' && !school.disabledFeatures.includes('FEEDBACK')
         ? this.prisma.feedback.findMany({
             where: receivedBy(school.id, faculty.id),
             orderBy: { createdAt: 'desc' },
@@ -237,6 +237,7 @@ export class SchoolsService {
             mouStartDate: toIsoDate(school.mouStartDate),
             mouEndDate: toIsoDate(school.mouEndDate),
             mouStatus: mouStatus(school.mouStartDate, school.mouEndDate),
+            disabledFeatures: school.disabledFeatures,
           }
         : null,
       programs: school?.programs ?? [],
@@ -286,6 +287,7 @@ export class SchoolsService {
         mouStartDate: toIsoDate(school.mouStartDate),
         mouEndDate: toIsoDate(school.mouEndDate),
         mouStatus: mouStatus(school.mouStartDate, school.mouEndDate),
+        disabledFeatures: school.disabledFeatures,
       },
       programs: school.programs,
       announcements: school.announcements,
@@ -321,6 +323,7 @@ export class SchoolsService {
       address: school.address,
       gstNumber: school.gstNumber,
       isOwner: school.createdById === auth.userId,
+      disabledFeatures: school.disabledFeatures,
     }));
   }
 

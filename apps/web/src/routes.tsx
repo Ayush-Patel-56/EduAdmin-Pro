@@ -13,6 +13,7 @@ import { adminExtraSections, adminNav, legacyAdminTarget } from '@/features/admi
 import { NotFoundPage } from '@/features/legal/NotFoundPage'
 import { RouteError } from '@/features/portal/RouteError'
 import { SectionPlaceholder } from '@/features/portal/SectionPlaceholder'
+import { FeatureRoute } from '@/features/school-features/FeatureRoute'
 import { CreateSchoolPage } from '@/features/onboarding/CreateSchoolPage'
 import { JoinSchoolPage } from '@/features/onboarding/JoinSchoolPage'
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
@@ -164,7 +165,7 @@ export const routes: RouteObject[] = [
           { index: true, element: <DashboardPage /> },
           ...[...adminNav.filter((n) => n.path), ...adminExtraSections].map((n) => ({
             path: n.path,
-            element: adminPages[n.path] ?? <SectionPlaceholder title={n.label} />,
+            element: <FeatureRoute portal="admin" path={n.path}>{adminPages[n.path] ?? <SectionPlaceholder title={n.label} />}</FeatureRoute>,
           })),
         ],
       },
@@ -177,7 +178,7 @@ export const routes: RouteObject[] = [
           { index: true, element: <TeacherDashboardPage /> },
           ...[...teacherNav.filter((n) => n.path), ...teacherExtraSections].map((n) => ({
             path: n.path,
-            element: teacherPages[n.path] ?? <SectionPlaceholder title={n.label} />,
+            element: <FeatureRoute portal="teacher" path={n.path}>{teacherPages[n.path] ?? <SectionPlaceholder title={n.label} />}</FeatureRoute>,
           })),
           ...Object.entries(legacyTeacherPaths).map(([from, to]) => ({
             path: from,

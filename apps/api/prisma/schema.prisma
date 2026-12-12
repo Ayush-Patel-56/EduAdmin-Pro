@@ -304,6 +304,24 @@ model AdminInviteCode {
   users User[]
 }
 
+/// The optional tools a school owner can turn off (Settings → Features).
+/// Core pages (dashboard, academic planning, students, teacher portal, calendar) are always on.
+enum SchoolFeature {
+  CURRICULUM
+  RECRUITMENT
+  STUDENT_REPORTS
+  DAILY_REPORTS
+  STUDENT_RATINGS
+  FEES
+  TESTS
+  ATTENDANCE
+  FEEDBACK
+  COUNSELING
+  PTM_NOTES
+  MEETINGS
+  STUDY_MATERIAL
+}
+
 model School {
   id                     String    @id @default(uuid())
   name                   String
@@ -323,6 +341,9 @@ model School {
   address                String?
   gstNumber              String?
   createdById            String?
+  // Optional tools the owner has turned off for this school; empty = everything on.
+  // Storing the switched-off ones means a tool added later starts on for every school.
+  disabledFeatures       SchoolFeature[] @default([])
   createdAt              DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt              DateTime  @updatedAt @db.Timestamptz(3)
 
