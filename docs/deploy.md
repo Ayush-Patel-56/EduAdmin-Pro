@@ -148,8 +148,10 @@ A new table only (`PasswordResetToken`), in a transaction with `lock_timeout = 1
 ## Announcements (`20261210090000_announcements`)
 
 - Admins post announcements from **Announcements** (sidebar, or the dashboard's *Manage All*); teachers read them from their own **Announcements** page and dashboard card. Each has the day it is about, a type (General, Holiday, Meeting, Exam, Event, Academic, Urgent, or a custom type the admin names), a title, the message and an optional PDF or JPG/PNG/WebP image up to 10 MB (stored in R2 like study material).
-- The migration only adds: four types to `AnnouncementCategory`, `ANNOUNCEMENT_ATTACHMENT` to `FilePurpose`, and `date`, `customCategory`, `fileId`, `updatedAt` on `Announcement`. Existing announcements (the "Welcome to …" ones) get the day they were created, in India time, as their date. Order as usual: migration → API → web; the previous API keeps working against the new columns.
-- It adds two checks, which every existing row should pass. To be sure before deploying, run this on production (read only); it should return 0:
+- The migration only adds: four types to `AnnouncementCategory`, `ANNOUNCEMENT_ATTACHMENT` to `FilePurpose`, and `date`, `customCategory`, `fileId`, `updatedAt` on `Announcement`. Existing announcements (the "Welcome to …" ones) get the day they were created, in India time, as their date. Order as usual: migration → API → web.
+- `date` defaults to today in India, so the previous API, which sends no date, can still create schools (their welcome announcement) while the migration is in and the new API isn't live yet.
+- **Rolling back the API is safe only until someone posts a Holiday, Meeting, Exam or Custom announcement.** The previous API's Prisma client doesn't know those types, so from then on its dashboards return 500 for that school. After that point, roll forward with a fix instead of rolling back.
+- **Before deploying, run this check on production (read only); it must return 0.** The migration adds two checks, and the title one fails the whole migration if any existing title is blank or over 200 characters. That would leave a failed migration record, to be cleared with `prisma migrate resolve --rolled-back 20261210090000_announcements`.
 
   ```sql
   SELECT count(*) FROM "Announcement" WHERE char_length(btrim("title")) NOT BETWEEN 1 AND 200;

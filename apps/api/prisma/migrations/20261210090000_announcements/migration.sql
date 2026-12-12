@@ -22,6 +22,9 @@ ALTER TABLE "Announcement"
 
 UPDATE "Announcement" SET "date" = ("createdAt" AT TIME ZONE 'Asia/Kolkata')::date, "updatedAt" = "createdAt";
 ALTER TABLE "Announcement" ALTER COLUMN "date" SET NOT NULL;
+-- Today in India by default, so the previous API (which doesn't send a date)
+-- can still insert, e.g. the welcome announcement when a school is created.
+ALTER TABLE "Announcement" ALTER COLUMN "date" SET DEFAULT ((now() AT TIME ZONE 'Asia/Kolkata')::date);
 
 CREATE UNIQUE INDEX "Announcement_fileId_key" ON "Announcement"("fileId");
 CREATE INDEX "Announcement_schoolId_date_idx" ON "Announcement"("schoolId", "date");

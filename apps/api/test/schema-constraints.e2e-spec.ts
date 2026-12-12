@@ -66,4 +66,12 @@ describe('student report CHECK constraints (e2e)', () => {
     const [row] = await prisma.$queryRaw<{ def: string }[]>`SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname = ${name}`;
     expect(row?.def).toBe(definition);
   });
+
+  it("an announcement's date defaults to today in India, so an API that sends none (the previous release) can still insert", async () => {
+    const [col] = await prisma.$queryRaw<{ def: string | null; nullable: string }[]>`
+      SELECT column_default AS def, is_nullable AS nullable FROM information_schema.columns WHERE table_name = 'Announcement' AND column_name = 'date'`;
+    expect(col).toEqual({ def: "((now() AT TIME ZONE 'Asia/Kolkata'::text))::date", nullable: 'NO' });
+    const [{ same }] = await prisma.$queryRawUnsafe<{ same: boolean }[]>(`SELECT (${col.def}) = (now() AT TIME ZONE 'Asia/Kolkata')::date AS same`);
+    expect(same).toBe(true);
+  });
 });

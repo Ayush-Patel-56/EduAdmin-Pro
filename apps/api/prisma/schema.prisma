@@ -608,7 +608,7 @@ model Announcement {
   schoolId       String
   category       AnnouncementCategory @default(GENERAL)
   customCategory String? // the admin's own type, e.g. "Sports Day"
-  date           DateTime             @db.Date // the day it is about
+  date           DateTime             @default(dbgenerated("((now() AT TIME ZONE 'Asia/Kolkata'::text))::date")) @db.Date // the day it is about; today in India by default (the previous API sends none)
   title          String
   body           String?
   fileId         String?              @unique // an optional PDF or image
