@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { ALL, type AcademicFilters } from '@/features/academic/filters'
 import { Ban, Filter, Layers, Pencil, Plus, RotateCcw, Search, Trash2, UserRound } from 'lucide-react'
 import { api } from '@/lib/api'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
 import { formatDay } from '@/features/portal/format'
 import { durationLabel, PHASE_LABELS, TEST_TYPE_LABELS, time12, useInvalidateAssessments, useTests, type Options, type Test, type TestFilters } from './api'
+import { sidebarScope, testsQuery } from './sidebarScope'
 import { TestDialog } from './TestDialog'
 import { Card, Empty, FilterSelect, iconBtn, Pager, PhaseBadge, Spinner, tdClass, TestTypeBadge, thClass } from './ui'
 
@@ -15,11 +17,13 @@ type Props = {
   variant: 'admin' | 'faculty'
   /** The signed-in teacher's faculty id: they edit, cancel and delete the tests they created. */
   facultyId?: string | null
+  /** The sidebar's Program → Batch filter: the table lists that program's or batch's tests, and its own Program/Batch picker sets the sidebar. */
+  sidebar: Pick<AcademicFilters, 'programId' | 'batchId' | 'setProgramId' | 'setBatchId'>
   onOpen: (id: string) => void
 }
 
 /** All Tests (PRD 4.10) and the faculty Tests tab (PRD 5.11). */
-export function TestsTable({ base, options, variant, facultyId, onOpen }: Props) {
+export function TestsTable({ base, options, variant, facultyId, sidebar, onOpen }: Props) {
   const admin = variant === 'admin'
   const [filters, setFilters] = useState<TestFilters>({ page: 1, pageSize: PAGE_SIZE })
   const [search, setSearch] = useState('')
@@ -27,7 +31,15 @@ export function TestsTable({ base, options, variant, facultyId, onOpen }: Props)
     const t = setTimeout(() => setFilters((f) => (f.q === (search.trim() || undefined) ? f : { ...f, q: search.trim() || undefined, page: 1 })), 250)
     return () => clearTimeout(t)
   }, [search])
-  const list = useTests(base, filters)
+  const scope = sidebarScope(sidebar)
+  // A new sidebar choice starts the list from its first page.
+  const scopeKey = `${scope.programId ?? ''}|${scope.batchId ?? ''}`
+  const [seenScope, setSeenScope] = useState(scopeKey)
+  if (seenScope !== scopeKey) {
+    setSeenScope(scopeKey)
+    setFilters((f) => ({ ...f, page: 1 }))
+  }
+  const list = useTests(base, testsQuery(filters, scope))
   const invalidate = useInvalidateAssessments(base)
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Test | null>(null)
@@ -35,7 +47,7 @@ export function TestsTable({ base, options, variant, facultyId, onOpen }: Props)
   const set = (key: keyof TestFilters, value: string) => setFilters((f) => ({ ...f, [key]: value || undefined, page: 1 }))
   const data = list.data
   const mine = (t: Test) => admin || (options.active && !!facultyId && t.faculty.id === facultyId)
-  const filtered = !!(filters.q || filters.batchId || filters.programId || filters.author || filters.type || filters.status)
+  const filtered = !!(filters.q || scope.batchId || scope.programId || filters.author || filters.type || filters.status)
 
   return (
     <Card>
@@ -66,10 +78,10 @@ export function TestsTable({ base, options, variant, facultyId, onOpen }: Props)
           {admin ? (
             <>
               <FilterSelect label="Faculty" icon={UserRound} all="All Faculty" value={filters.author ?? ''} options={[{ value: 'admin', label: 'Admins' }, ...options.faculty.map((f) => ({ value: f.id, label: f.name }))]} onChange={(v) => set('author', v)} />
-              <FilterSelect label="Program" icon={Layers} all="All Programs" value={filters.programId ?? ''} options={options.programs.map((p) => ({ value: p.id, label: p.name }))} onChange={(v) => set('programId', v)} />
+              <FilterSelect label="Program" icon={Layers} all="All Programs" value={scope.programId ?? ''} options={options.programs.map((p) => ({ value: p.id, label: p.name }))} onChange={(v) => sidebar.setProgramId(v || ALL)} />
             </>
           ) : (
-            <FilterSelect label="Batch" icon={Layers} all="All Batches" value={filters.batchId ?? ''} options={options.batches.map((b) => ({ value: b.id, label: b.name }))} onChange={(v) => set('batchId', v)} />
+            <FilterSelect label="Batch" icon={Layers} all="All Batches" value={scope.batchId ?? ''} options={options.batches.map((b) => ({ value: b.id, label: b.name }))} onChange={(v) => sidebar.setBatchId(v || ALL)} />
           )}
           <FilterSelect label="Type" icon={Filter} all="All Types" value={filters.type ?? ''} options={options.testTypes.map((t) => ({ value: t, label: TEST_TYPE_LABELS[t] }))} onChange={(v) => set('type', v)} />
           <FilterSelect label="Status" all="All Statuses" value={filters.status ?? ''} options={(['SCHEDULED', 'ONGOING', 'COMPLETED', 'CANCELLED'] as const).map((p) => ({ value: p, label: PHASE_LABELS[p] }))} onChange={(v) => set('status', v)} />
