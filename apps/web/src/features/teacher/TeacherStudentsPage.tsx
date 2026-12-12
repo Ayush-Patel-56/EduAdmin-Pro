@@ -13,6 +13,7 @@ import {
   type TeacherStudentDetail,
 } from '@/features/students/api'
 import { COUNSELING_STATUS_LABELS, COUNSELING_TYPE_LABELS, useTeacherSessions } from '@/features/counseling/api'
+import { ApiError } from '@/lib/api'
 import { reportsBase, useStudentReport } from '@/features/student-reports/api'
 import { StudentPerformanceCards } from './StudentPerformanceCards'
 import { useTeacherContext } from './useTeacherDashboard'
@@ -239,7 +240,9 @@ function StudentDetailView({ student }: { student: TeacherStudentDetail }) {
 /** The student's year so far (their 5-in-1 report, which a teacher can read for their own batches). */
 function StudentYear({ studentId }: { studentId: string }) {
   const report = useStudentReport(reportsBase(), studentId, null)
-  return <StudentPerformanceCards report={report.data} loading={report.isPending} error={report.error?.message ?? null} />
+  // The roster also lists students of the teacher's programs in other batches; their report is a 404 for this teacher.
+  const outsideBatches = report.error instanceof ApiError && report.error.status === 404
+  return <StudentPerformanceCards report={report.data} loading={report.isPending} error={report.error?.message ?? null} outsideBatches={outsideBatches} />
 }
 
 /** The sessions this teacher held with the student (their own notes only). */

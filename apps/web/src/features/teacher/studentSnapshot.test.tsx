@@ -48,10 +48,23 @@ describe('StudentPerformanceCards', () => {
     expect(html).toContain('2 present')
     expect(html).toContain('1 late')
     expect(html).toContain('1 absent')
+    expect(html).toContain('of 4 classes')
+    expect(html).not.toContain('classs')
     expect(html).toContain('Test a')
     expect(html).toContain('16 / 16')
     expect(html).not.toContain('No performance data uploaded yet')
     expect(html).not.toContain('No tests logged')
+  })
+
+  it('one class reads "of 1 class"', () => {
+    const one = report({ attendance: { present: 1, late: 0, absent: 0, classes: 1, rate: 100 }, summary: { attendanceRate: 100 } })
+    expect(renderToStaticMarkup(<StudentPerformanceCards report={one} loading={false} error={null} />)).toContain('of 1 class<')
+  })
+
+  it("a student outside the teacher's own batches gets a short note, not a red error", () => {
+    const html = renderToStaticMarkup(<StudentPerformanceCards report={undefined} loading={false} error={null} outsideBatches />)
+    expect(html).toContain('Reports show for students in your own batches.')
+    expect(html).not.toContain('not found')
   })
 
   it('says plainly when nothing is recorded yet, and marks an absence', () => {

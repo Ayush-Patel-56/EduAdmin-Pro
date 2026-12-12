@@ -16,7 +16,19 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** The student's year so far, from their 5-in-1 report: overall %, attendance and latest tests. */
-export function StudentPerformanceCards({ report, loading, error }: { report: StudentReport | undefined; loading: boolean; error: string | null }) {
+export function StudentPerformanceCards({
+  report,
+  loading,
+  error,
+  outsideBatches = false,
+}: {
+  report: StudentReport | undefined
+  loading: boolean
+  error: string | null
+  /** The student is in one of the teacher's programs but not their batches: their report isn't the teacher's to read. */
+  outsideBatches?: boolean
+}) {
+  if (outsideBatches) return <p className="text-sm text-slate-500 italic">Reports show for students in your own batches.</p>
   if (error) return <ErrorBanner message={error} />
   if (!report) {
     return loading ? (
@@ -26,7 +38,7 @@ export function StudentPerformanceCards({ report, loading, error }: { report: St
     ) : null
   }
   const { performance, attendance, recentTests } = studentSnapshot(report)
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       <Card title="Current Performance Average">
@@ -35,7 +47,7 @@ export function StudentPerformanceCards({ report, loading, error }: { report: St
             <span className="text-3xl font-bold text-slate-900 tabular-nums">{pct(performance.percent, 2)}</span>
             <GradePill grade={performance.grade} />
             <span className="text-xs text-slate-500">
-              {performance.note ?? `over ${plural(performance.testsTaken, 'test')}`}
+              {performance.note ?? `over ${count(performance.testsTaken, 'test', 'tests')}`}
             </span>
           </div>
         ) : (
@@ -52,7 +64,7 @@ export function StudentPerformanceCards({ report, loading, error }: { report: St
             ) : attendance.classes > 0 ? (
               <p className="text-xs text-slate-600">
                 {attendance.present} present · {attendance.late} late · {attendance.absent} absent
-                {attendance.excused > 0 && ` · ${attendance.excused} excused`} of {plural(attendance.classes, 'class')}
+                {attendance.excused > 0 && ` · ${attendance.excused} excused`} of {count(attendance.classes, 'class', 'classes')}
               </p>
             ) : (
               <p className="text-xs text-slate-600">{attendance.note}</p>
