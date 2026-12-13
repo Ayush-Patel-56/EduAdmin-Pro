@@ -49,7 +49,8 @@ export class FilesController {
   ) {
     switch (purpose) {
       case 'STUDENT_PHOTO':
-        // Only admins edit student records.
+      case 'ANNOUNCEMENT_ATTACHMENT':
+        // Only admins edit student records and write announcements.
         await this.access.assertAdmin(userId, schoolId);
         return;
       case 'FACULTY_PHOTO': {

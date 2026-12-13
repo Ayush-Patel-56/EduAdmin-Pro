@@ -69,7 +69,7 @@ export function DashboardPage() {
         </Card>
 
         <Card icon={Bell} title="Announcements" className="flex flex-col xl:col-span-2">
-          <AnnouncementList items={dashboard.announcements} manageTo="/management/announcements" />
+          <AnnouncementList items={dashboard.announcements} moreTo="/management/announcements" moreLabel="Manage All" />
         </Card>
       </div>
 

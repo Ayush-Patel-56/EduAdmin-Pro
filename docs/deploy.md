@@ -159,6 +159,18 @@ A new table only (`PasswordResetToken`), in a transaction with `lock_timeout = 1
 - **Sign out other devices** (same place): ends every session but the current one.
 - Every reset or change emails the owner that their password changed, so one they didn't make is noticed. The daily clean-up deletes reset codes a day after they expire.
 
+## Announcements (`20261210090000_announcements`)
+
+- Admins post announcements from **Announcements** (sidebar, or the dashboard's *Manage All*); teachers read them from their own **Announcements** page and dashboard card. Each has the day it is about, a type (General, Holiday, Meeting, Exam, Event, Academic, Urgent, or a custom type the admin names), a title, the message and an optional PDF or JPG/PNG/WebP image up to 10 MB (stored in R2 like study material).
+- The migration only adds: four types to `AnnouncementCategory`, `ANNOUNCEMENT_ATTACHMENT` to `FilePurpose`, and `date`, `customCategory`, `fileId`, `updatedAt` on `Announcement`. Existing announcements (the "Welcome to …" ones) get the day they were created, in India time, as their date. Order as usual: migration → API → web.
+- `date` defaults to today in India, so the previous API, which sends no date, can still create schools (their welcome announcement) while the migration is in and the new API isn't live yet.
+- **Rolling back the API is safe only until someone posts a Holiday, Meeting, Exam or Custom announcement.** The previous API's Prisma client doesn't know those types, so from then on its dashboards return 500 for that school. After that point, roll forward with a fix instead of rolling back.
+- **Before deploying, run this check on production (read only); it must return 0.** The migration adds two checks, and the title one fails the whole migration if any existing title is blank or over 200 characters. That would leave a failed migration record, to be cleared with `prisma migrate resolve --rolled-back 20261210090000_announcements`.
+
+  ```sql
+  SELECT count(*) FROM "Announcement" WHERE char_length(btrim("title")) NOT BETWEEN 1 AND 200;
+  ```
+
 ## Email verification for every account (no migration)
 
 - Every account, admin or teacher, must verify its email before it can sign in, in every environment. Admins used to skip this outside production unless `REQUIRE_EMAIL_VERIFICATION=true`; that setting is no longer read and can be removed from Vercel and `.env` files.
