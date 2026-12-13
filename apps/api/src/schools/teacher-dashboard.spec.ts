@@ -153,3 +153,27 @@ describe('SchoolsService.teacherDashboard: upcoming tests', () => {
     }
   });
 });
+
+describe('dashboard announcements', () => {
+  const ann = { id: 'a1', category: 'CUSTOM', customCategory: 'Sports Day', title: 'Sports day', date: new Date('2026-12-25T00:00:00Z'), createdAt: new Date('2026-12-10T05:00:00Z') };
+  const shown = { id: 'a1', category: 'CUSTOM', customCategory: 'Sports Day', title: 'Sports day', date: '2026-12-25', createdAt: ann.createdAt };
+
+  it("the teacher's card lists the latest announcements by their date, as plain days, with the custom type", async () => {
+    const findFirst = vi.fn().mockResolvedValue({ school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, programs: [], announcements: [ann] } });
+    const prisma = { user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ accountType: 'TEACHER' }) }, schoolMembership: { findFirst }, faculty: { findUnique: vi.fn().mockResolvedValue(null) } };
+    const service = new SchoolsService(prisma as unknown as PrismaService, {} as AccessService, {} as FilesService, {} as ScheduleService);
+    const out = await service.teacherDashboard({ userId: 'u1' } as never);
+    expect(out.announcements).toEqual([shown]);
+    expect(findFirst.mock.calls[0][0].include.school.include.announcements).toMatchObject({ orderBy: [{ date: 'desc' }, { createdAt: 'desc' }], take: 5 });
+  });
+
+  it("the admin's card does the same", async () => {
+    const findUniqueOrThrow = vi.fn().mockResolvedValue({ id: 's1', name: 'S', classes: [], mouStartDate: null, mouEndDate: null, programs: [], announcements: [ann] });
+    const prisma = { school: { findUniqueOrThrow }, schoolMembership: { findUnique: vi.fn().mockResolvedValue({ role: 'ADMIN', status: 'ACTIVE' }) } };
+    const access = { assertAdmin: vi.fn().mockResolvedValue({ isOwner: true }) };
+    const service = new SchoolsService(prisma as unknown as PrismaService, access as unknown as AccessService, {} as FilesService, { adminToday: vi.fn().mockResolvedValue([]) } as unknown as ScheduleService);
+    const out = await service.dashboard({ userId: 'u1' } as never, 's1');
+    expect(out.announcements).toEqual([shown]);
+    expect(findUniqueOrThrow.mock.calls[0][0].include.announcements).toMatchObject({ orderBy: [{ date: 'desc' }, { createdAt: 'desc' }], take: 5 });
+  });
+});

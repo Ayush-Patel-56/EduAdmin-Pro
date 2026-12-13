@@ -23,6 +23,7 @@ import { AttendanceModule } from './attendance/attendance.module.js';
 import { FeesModule } from './fees/fees.module.js';
 import { MeetingsModule } from './meetings/meetings.module.js';
 import { CalendarModule } from './calendar/calendar.module.js';
+import { AnnouncementsModule } from './announcements/announcements.module.js';
 import { DailyReportsModule } from './daily-reports/daily-reports.module.js';
 import { FeedbackModule } from './feedback/feedback.module.js';
 import { PtmNotesModule } from './ptm-notes/ptm-notes.module.js';
@@ -55,6 +56,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
     FeesModule,
     MeetingsModule,
     CalendarModule,
+    AnnouncementsModule,
     DailyReportsModule,
     FeedbackModule,
     PtmNotesModule,

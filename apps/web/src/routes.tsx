@@ -71,6 +71,12 @@ const AcademicRecordsPage = lazy(() => import('@/features/teacher/AcademicRecord
 const AdminStudentReportsPage = lazy(() => import('@/features/admin/student-reports/StudentReportsPage').then((m) => ({ default: m.StudentReportsPage })))
 const TeacherStudentReportsPage = lazy(() => import('@/features/teacher/StudentReportsPage').then((m) => ({ default: m.StudentReportsPage })))
 const RatingsPage = lazy(() => import('@/features/teacher/RatingsPage').then((m) => ({ default: m.RatingsPage })))
+const AnnouncementsAdminPage = lazy(() =>
+  import('@/features/admin/AnnouncementsAdminPage').then((m) => ({ default: m.AnnouncementsAdminPage })),
+)
+const TeacherAnnouncementsPage = lazy(() =>
+  import('@/features/teacher/TeacherAnnouncementsPage').then((m) => ({ default: m.TeacherAnnouncementsPage })),
+)
 const lazyPage = (page: ReactNode) => <Suspense fallback={<PageSpinner />}>{page}</Suspense>
 
 const adminOnly = (element: ReactNode) => <RequireAuth accountType="ADMIN">{element}</RequireAuth>
@@ -90,6 +96,7 @@ const adminPages: Record<string, ReactNode> = {
   'ptm-notes': lazyPage(<PtmNotesAdminPage />),
   'tests-bank': lazyPage(<TestsBankPage />),
   'student-reports': lazyPage(<AdminStudentReportsPage />),
+  announcements: lazyPage(<AnnouncementsAdminPage />),
   // The dashboard's "Manage Schedule" used to point here; class schedules live under Calendar.
   schedule: <Navigate to="/management/calendar?tab=schedules" replace />,
 }
@@ -108,6 +115,7 @@ const teacherPages: Record<string, ReactNode> = {
   'academic-records': lazyPage(<AcademicRecordsPage />),
   'student-reports': lazyPage(<TeacherStudentReportsPage />),
   'daily-ratings': lazyPage(<RatingsPage />),
+  announcements: lazyPage(<TeacherAnnouncementsPage />),
   profile: lazyPage(<MyProfilePage />),
 }
 const teacherOnly = (element: ReactNode) => <RequireAuth accountType="TEACHER">{element}</RequireAuth>

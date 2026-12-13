@@ -84,6 +84,12 @@ export const PURPOSES: Record<FilePurpose, PurposeRule> = {
     types: ['application/pdf', DOCX, ...IMAGES],
     describe: 'a PDF, DOCX or image file',
   },
+  // A notice or a poster, opened in the browser by every teacher of the school.
+  ANNOUNCEMENT_ATTACHMENT: {
+    maxBytes: 10 * MB,
+    types: ['application/pdf', ...IMAGES],
+    describe: 'a PDF or a JPG, PNG or WebP image',
+  },
 };
 
 /** The largest file any purpose accepts. */
@@ -289,6 +295,7 @@ export class FilesService {
         materials: { none: {} },
         assignments: { none: {} },
         submissions: { none: {} },
+        announcements: { none: {} },
       },
       select: { id: true },
     });
@@ -392,6 +399,7 @@ export class FilesService {
               materials: { none: {} },
               assignments: { none: {} },
               submissions: { none: {} },
+              announcements: { none: {} },
             },
           ],
         },

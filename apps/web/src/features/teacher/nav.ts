@@ -9,6 +9,7 @@ import {
   GraduationCap,
   HeartHandshake,
   LayoutGrid,
+  Megaphone,
   MessageSquare,
   MessageSquareText,
   SquareCheckBig,
@@ -31,6 +32,7 @@ export const teacherNav: NavItem[] = [
   { path: 'tests', label: 'Tests & Question Bank', icon: FileQuestion },
   { path: 'academic-records', label: 'Academic Records', icon: FileText },
   { path: 'feedback', label: 'Feedback', icon: MessageSquareText },
+  { path: 'announcements', label: 'Announcements', icon: Megaphone },
   { path: 'counseling-log', label: 'Counseling Log', icon: HeartHandshake },
 ]
 

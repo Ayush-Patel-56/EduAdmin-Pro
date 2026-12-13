@@ -225,6 +225,7 @@ describe('FilesService.claim', () => {
       materials: { none: {} },
       assignments: { none: {} },
       submissions: { none: {} },
+      announcements: { none: {} },
     });
     // The record's own current file can be saved again.
     await expect(files.claim('s1', 'f1', 'STUDY_MATERIAL', 'teacher-1', 'f1')).resolves.toBeUndefined();
@@ -273,6 +274,19 @@ describe('FilesService: teaching uploads', () => {
     await expect(run('application/pdf', Buffer.from('hello world, not a pdf'), 'SUBMISSION')).rejects.toBeInstanceOf(BadRequestException);
   });
 
+  it('an announcement attachment is a PDF or an image of at most 10 MB, nothing else', async () => {
+    const prisma = { fileObject: { create: vi.fn().mockResolvedValue({ id: 'f' }), findMany: vi.fn().mockResolvedValue([]) } } as unknown as PrismaService;
+    const files = new FilesService(prisma, config({ NODE_ENV: 'development' }));
+    (files as unknown as { driver: LocalDriver }).driver = new LocalDriver(root);
+    const ask = (name: string, contentType: string, size = 10) => files.createUpload('s', 'u', { purpose: 'ANNOUNCEMENT_ATTACHMENT', name, contentType, size });
+    for (const [name, type] of [['notice.pdf', 'application/pdf'], ['poster.jpg', 'image/jpeg'], ['poster.png', 'image/png'], ['poster.webp', 'image/webp']]) {
+      await expect(ask(name, type)).resolves.toHaveProperty('fileId');
+    }
+    await expect(ask('notice.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')).rejects.toThrow(/PDF or a JPG, PNG or WebP image/);
+    await expect(ask('clip.mp4', 'video/mp4')).rejects.toThrow(/PDF or a JPG, PNG or WebP image/);
+    await expect(ask('big.pdf', 'application/pdf', 11 * 1024 * 1024)).rejects.toThrow(/at most 10 MB/);
+  });
+
   it('study material may be 50 MB; a video is not a valid submission', async () => {
     const prisma = { fileObject: { create: vi.fn().mockResolvedValue({ id: 'f' }), findMany: vi.fn().mockResolvedValue([]) } } as unknown as PrismaService;
     const files = new FilesService(prisma, config({ NODE_ENV: 'development' }));
@@ -310,6 +324,15 @@ describe('FilesController: who may upload what', () => {
     expect(assertAdmin).toHaveBeenCalledWith('u', 's1');
     const teacher = build({ teacherScope: vi.fn().mockResolvedValue({ schoolId: 's1', facultyId: 'f', active: true }), assertAdmin });
     await expect(teacher.create(auth, 's1', body('FACULTY_PHOTO'))).resolves.toBeDefined();
+  });
+
+  it('an announcement attachment is admin-only: teachers read announcements, they do not write them', async () => {
+    const assertAdmin = vi.fn().mockRejectedValue(new ForbiddenException('admins only'));
+    const teacher = build({ teacherScope: vi.fn().mockResolvedValue({ schoolId: 's1', facultyId: 'f', active: true }), assertAdmin });
+    await expect(teacher.create(auth, 's1', body('ANNOUNCEMENT_ATTACHMENT'))).rejects.toBeInstanceOf(ForbiddenException);
+    expect(assertAdmin).toHaveBeenCalledWith('u', 's1');
+    const admin = build({ assertAdmin: vi.fn().mockResolvedValue({ isOwner: false }) });
+    await expect(admin.create(auth, 's1', body('ANNOUNCEMENT_ATTACHMENT'))).resolves.toBeDefined();
   });
 
   it('a student photo is admin-only', async () => {
