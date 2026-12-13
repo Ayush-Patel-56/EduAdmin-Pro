@@ -7,6 +7,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { hashToken } from '../src/auth/tokens.js';
+import { DigestService } from '../src/notifications/digest.service.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
 /**
@@ -125,6 +126,15 @@ describe('school feature controls (e2e)', () => {
 
   it("the school's student feedback links stop working", async () => {
     await http().get(`/api/public/feedback/${linkToken}`).expect(404);
+  });
+
+  it('the daily report digest leaves out a school that has Daily Reports off', async () => {
+    const digest = app.get(DigestService);
+    const day = new Date(`${today}T00:00:00Z`);
+    const schools = async () => (await digest.build(ids.owner, day))?.admin.map((a) => a.school) ?? [];
+    expect(await schools()).toEqual(expect.arrayContaining([`E2E SF ${ids.school.slice(0, 8)}`, `E2E SF other ${ids.school.slice(0, 8)}`]));
+    await http().put(`/api/schools/${ids.school}/features`).set(as('owner')).send({ disabled: ['FEEDBACK', 'FEES', 'RECRUITMENT', 'ATTENDANCE', 'DAILY_REPORTS'] }).expect(200);
+    expect(await schools()).toEqual([`E2E SF other ${ids.school.slice(0, 8)}`]);
   });
 
   it('turning a tool back on restores it', async () => {

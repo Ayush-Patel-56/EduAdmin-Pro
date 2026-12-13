@@ -49,7 +49,8 @@ export class DigestService {
       where: { id: userId },
       select: {
         fullName: true,
-        memberships: { where: { status: 'ACTIVE' }, select: { role: true, school: { select: { id: true, name: true } } }, orderBy: { createdAt: 'asc' } },
+        // Not for a school that has turned Daily Reports off (Academic Planning: Schools, Features).
+        memberships: { where: { status: 'ACTIVE', school: { NOT: { disabledFeatures: { has: 'DAILY_REPORTS' } } } }, select: { role: true, school: { select: { id: true, name: true } } }, orderBy: { createdAt: 'asc' } },
         // A teacher on leave still gets theirs (as with alerts); an inactive profile doesn't.
         facultyProfiles: { where: { status: { not: 'INACTIVE' } }, select: { id: true, schoolId: true, _count: { select: { batchAssignments: true } } } },
       },
