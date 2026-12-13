@@ -99,4 +99,8 @@ describe('FeatureRoute', () => {
     expect(teacher).toContain('Study Material &amp; Assignments is turned off')
     expect(teacher).toContain("Ask your school")
   })
+
+  it('names both tools of a shared page when both are off', () => {
+    expect(render('admin', 'daily-reports', ['DAILY_REPORTS', 'STUDENT_REPORTS'])).toContain('Daily Reports and Student Reports are turned off')
+  })
 })

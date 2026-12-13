@@ -15,14 +15,14 @@ export function FeatureRoute({ portal, path, children }: { portal: Portal; path:
   if (features.length > 0 && loading) return <PageSpinner />
   if (pageOn(portal, path, disabled)) return children
   const names = features.map((key) => FEATURES.find((f) => f.key === key)?.label ?? key)
-  return <FeatureOff name={names.join(' and ')} portal={portal} />
+  return <FeatureOff names={names} portal={portal} />
 }
 
-export function FeatureOff({ name, portal }: { name: string; portal: Portal }) {
+export function FeatureOff({ names, portal }: { names: string[]; portal: Portal }) {
   return (
     <div className="mx-auto mt-16 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
       <PowerOff className="mx-auto size-8 text-slate-400" aria-hidden />
-      <h1 className="mt-3 text-lg font-bold text-slate-900">{name} is turned off</h1>
+      <h1 className="mt-3 text-lg font-bold text-slate-900">{names.join(' and ')} {names.length > 1 ? 'are' : 'is'} turned off</h1>
       <p className="mt-2 text-sm text-slate-500">
         {portal === 'admin'
           ? "This school doesn't use it. The school owner can turn it on from Academic Planning → Schools → Features."

@@ -131,7 +131,7 @@ export function TeacherPortalPage() {
     <>
       <div>
         <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Teacher Portal</h1>
-        <p className="mt-1 text-sm text-slate-500">Monitor faculty schedules, materials, and counseling activity</p>
+        <p className="mt-1 text-sm text-slate-500">{portalSubtitle(materialsOn, counselingOn)}</p>
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -315,4 +315,11 @@ export function TeacherPortalPage() {
       )}
     </>
   )
+}
+
+/** "Monitor faculty schedules, materials, and counseling activity", without the parts whose tools are off. */
+function portalSubtitle(materials: boolean, counseling: boolean) {
+  const parts = ['schedules', ...(materials ? ['materials'] : []), ...(counseling ? ['counseling activity'] : [])]
+  if (parts.length === 1) return 'Monitor faculty schedules'
+  return `Monitor faculty ${parts.slice(0, -1).join(', ')}${parts.length > 2 ? ',' : ''} and ${parts[parts.length - 1]}`
 }
