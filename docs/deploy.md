@@ -140,7 +140,7 @@ Once the production web address exists (the first release prints it as `web orig
 
 - A school's owner turns optional tools on or off from **Academic Planning → Schools → Features**. Other admins can see the settings but can't change them.
   - The optional tools: Curriculum, Recruitment, Student Reports, Daily Reports, Student Ratings, Fee Management, Tests & Question Bank, Attendance, Feedback, Counseling, PTM Notes, Meetings, and Study Material & Assignments.
-  - Always on: Dashboard, Academic Planning, Students, Teacher Portal and Calendar.
+  - Always on: Dashboard, Academic Planning, Students, Teacher Portal, Calendar and Announcements.
 - What happens when a tool is turned off:
   - Its pages leave the admin and teacher sidebars, and a direct link says it's turned off.
   - The API refuses its routes with `403 FEATURE_DISABLED`. Those controllers are marked `@RequiresFeature`, and one global interceptor enforces it.

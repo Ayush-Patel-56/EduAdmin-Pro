@@ -311,7 +311,7 @@ model AdminInviteCode {
 }
 
 /// The optional tools a school owner can turn off (Settings → Features).
-/// Core pages (dashboard, academic planning, students, teacher portal, calendar) are always on.
+/// Core pages (dashboard, academic planning, students, teacher portal, calendar, announcements) are always on.
 enum SchoolFeature {
   CURRICULUM
   RECRUITMENT

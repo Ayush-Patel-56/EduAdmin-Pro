@@ -58,7 +58,7 @@ export function FeaturesDialog({ school, onClose }: Props) {
     >
       <div className="px-6 py-5">
         {readOnly && <p className="mb-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">Only the school owner can change these.</p>}
-        <p className="mb-2 text-xs text-slate-500">Always on: Dashboard, Academic Planning, Students, Teacher Portal and Calendar.</p>
+        <p className="mb-2 text-xs text-slate-500">Always on: Dashboard, Academic Planning, Students, Teacher Portal, Calendar and Announcements.</p>
         <ul className="max-h-[55vh] divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
           {FEATURES.map((f) => {
             const on = !off.has(f.key)
