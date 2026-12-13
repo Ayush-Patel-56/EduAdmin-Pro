@@ -19,6 +19,7 @@ import {
 } from './fees.dto.js';
 import { FeesImportService } from './fees-import.service.js';
 import { FeesService } from './fees.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
@@ -27,6 +28,7 @@ const Id = (name: string) => Param(name, ParseUUIDPipe);
  * route checks the caller is an admin of :schoolId before touching data.
  */
 @Controller('schools/:schoolId/fees')
+@RequiresFeature(SchoolFeature.FEES)
 @UseGuards(SessionGuard)
 export class FeesController {
   constructor(

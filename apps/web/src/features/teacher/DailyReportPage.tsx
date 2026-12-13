@@ -25,6 +25,7 @@ import {
 } from '@/features/daily-reports/api'
 import { ReportTab, ReportTabBar, StatusPill } from '@/features/daily-reports/ui'
 import { ProgressReports } from '@/features/student-reports/ProgressReports'
+import { useFeatureOn } from '@/features/school-features/useSchoolFeatures'
 import { useTeacherContext } from './useTeacherDashboard'
 
 type Tab = 'daily' | 'progress'
@@ -32,12 +33,15 @@ type Tab = 'daily' | 'progress'
 /** Daily Class Report (PRD 5.6): log what was taught; reports sent after their day are marked Late. */
 export function DailyReportPage() {
   const [params, setParams] = useSearchParams()
-  const tab: Tab = params.get('tab') === 'progress' ? 'progress' : 'daily'
+  // The page stays while either tool is on and shows only the tabs that are.
+  const dailyOn = useFeatureOn('DAILY_REPORTS')
+  const progressOn = useFeatureOn('STUDENT_REPORTS')
+  const tab: Tab = !dailyOn || (progressOn && params.get('tab') === 'progress') ? 'progress' : 'daily'
   return (
     <>
       <ReportTabBar label="Daily Class Report">
-        <ReportTab accent="ink" active={tab === 'daily'} onClick={() => setParams({}, { replace: true })} icon={ClipboardList} label="Daily Class Report" />
-        <ReportTab accent="ink" active={tab === 'progress'} onClick={() => setParams({ tab: 'progress' }, { replace: true })} icon={Award} label="Student Progress Reports" />
+        {dailyOn && <ReportTab accent="ink" active={tab === 'daily'} onClick={() => setParams({}, { replace: true })} icon={ClipboardList} label="Daily Class Report" />}
+        {progressOn && <ReportTab accent="ink" active={tab === 'progress'} onClick={() => setParams({ tab: 'progress' }, { replace: true })} icon={Award} label="Student Progress Reports" />}
       </ReportTabBar>
       {tab === 'daily' ? <DailyClassReport /> : <TeacherProgressReports />}
     </>

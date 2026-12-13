@@ -3,6 +3,7 @@ import { AccessService } from '../academic/access.service.js';
 import { Auth, type AuthContext, SessionGuard } from '../auth/session.guard.js';
 import { AdminPtmNoteQuery, PtmNoteDto, PtmNoteQuery } from './ptm-notes.dto.js';
 import { PtmNotesService } from './ptm-notes.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
@@ -11,6 +12,7 @@ const Id = (name: string) => Param(name, ParseUUIDPipe);
  * only. Each route checks the caller is an admin of :schoolId first.
  */
 @Controller('schools/:schoolId/ptm-notes')
+@RequiresFeature(SchoolFeature.PTM_NOTES)
 @UseGuards(SessionGuard)
 export class AdminPtmNotesController {
   constructor(
@@ -36,6 +38,7 @@ export class AdminPtmNotesController {
  * teacher's membership, and a teacher only reaches the notes they logged.
  */
 @Controller('teacher/ptm-notes')
+@RequiresFeature(SchoolFeature.PTM_NOTES)
 @UseGuards(SessionGuard)
 export class TeacherPtmNotesController {
   constructor(

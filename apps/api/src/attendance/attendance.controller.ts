@@ -3,9 +3,11 @@ import { AccessService } from '../academic/access.service.js';
 import { Auth, type AuthContext, SessionGuard } from '../auth/session.guard.js';
 import { DayQuery, OverviewQuery, SheetQuery, SubmitAttendanceDto } from './attendance.dto.js';
 import { AttendanceService } from './attendance.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 /** Attendance Overview (PRD 4.11). The caller must be an admin of :schoolId. */
 @Controller('schools/:schoolId/attendance')
+@RequiresFeature(SchoolFeature.ATTENDANCE)
 @UseGuards(SessionGuard)
 export class AdminAttendanceController {
   constructor(
@@ -26,6 +28,7 @@ export class AdminAttendanceController {
 
 /** Attendance Marking (PRD 5.10): the teacher's own classes; the school comes from their membership. */
 @Controller('teacher/attendance')
+@RequiresFeature(SchoolFeature.ATTENDANCE)
 @UseGuards(SessionGuard)
 export class TeacherAttendanceController {
   constructor(

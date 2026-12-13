@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useMe } from '@/features/auth/session'
 import { PortalShell } from '@/features/portal/PortalShell'
@@ -6,6 +6,7 @@ import { searchStudents } from '@/features/students/api'
 import { useStructure } from '@/features/academic/api'
 import { useAcademicFilters } from '@/features/academic/filters'
 import { BatchSelect, ProgramSelect } from '@/features/portal/Selectors'
+import { visibleNav } from '@/features/school-features/catalog'
 import { teacherExtraSections, teacherNav } from './nav'
 import { MyProfileDialog } from './MyProfile'
 import { ProfileMenu } from './ProfileMenu'
@@ -26,6 +27,10 @@ export function TeacherLayout() {
   const [myProfileOpen, setMyProfileOpen] = useState(false)
   const openMyProfile = useCallback(() => setMyProfileOpen(true), [])
   const closeMyProfile = useCallback(() => setMyProfileOpen(false), [])
+  // Pages of tools the school has turned off leave the sidebar and search.
+  const disabled = dashboard?.school?.disabledFeatures
+  const nav = useMemo(() => visibleNav(teacherNav, 'teacher', disabled), [disabled])
+  const extraPages = useMemo(() => visibleNav(teacherExtraSections, 'teacher', disabled), [disabled])
   if (!me) return null
   const schoolName = dashboard?.school?.name ?? null
 
@@ -37,8 +42,8 @@ export function TeacherLayout() {
       defaultAccent="BLUE"
       searchRemote={schoolId ? searchRemote : undefined}
       basePath="/teacher"
-      nav={teacherNav}
-      extraPages={teacherExtraSections}
+      nav={nav}
+      extraPages={extraPages}
       avatarClassName="bg-ink"
       renderProfileMenu={({ close, openPreferences, openProfilePicture }) => (
         <ProfileMenu

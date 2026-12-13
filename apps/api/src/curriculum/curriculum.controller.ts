@@ -21,6 +21,7 @@ import {
   CurriculumImportDto,
 } from './curriculum.dto.js';
 import { CurriculumService } from './curriculum.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
@@ -40,6 +41,7 @@ function subjectParam(value: string | undefined, required: boolean) {
  * caller is an active admin of :schoolId and every query is scoped by it.
  */
 @Controller('schools/:schoolId/curriculum')
+@RequiresFeature(SchoolFeature.CURRICULUM)
 @UseGuards(SessionGuard)
 export class CurriculumController {
   constructor(

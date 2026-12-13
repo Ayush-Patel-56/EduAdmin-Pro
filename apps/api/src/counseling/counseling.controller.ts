@@ -22,6 +22,7 @@ import {
   TeacherSessionDto,
 } from './counseling.dto.js';
 import { CounselingService } from './counseling.service.js';
+import { RequiresFeature, SchoolFeature } from '../school-features/school-features.js';
 
 const Id = (name: string) => Param(name, ParseUUIDPipe);
 
@@ -36,6 +37,7 @@ export class CounselingOptionsController {
 
 /** Counseling Sessions for admins (PRD 4.13). Every route checks the caller is an admin of :schoolId first. */
 @Controller('schools/:schoolId/counseling')
+@RequiresFeature(SchoolFeature.COUNSELING)
 @UseGuards(SessionGuard)
 export class AdminCounselingController {
   constructor(
@@ -107,6 +109,7 @@ export class AdminCounselingController {
  * school always comes from their membership.
  */
 @Controller('teacher/counseling')
+@RequiresFeature(SchoolFeature.COUNSELING)
 @UseGuards(SessionGuard)
 export class TeacherCounselingController {
   constructor(

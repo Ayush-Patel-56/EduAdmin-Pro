@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import type { SpecialClassType } from '@/features/schedule/api'
 import type { Announcement } from '@/features/portal/Announcements'
+import type { SchoolFeature } from '@/features/school-features/catalog'
 
 export type MouStatus = 'NOT_SET' | 'UPCOMING' | 'ACTIVE' | 'EXPIRED'
 
@@ -19,6 +20,8 @@ export type Dashboard = {
     mouStartDate: string | null
     mouEndDate: string | null
     mouStatus: MouStatus
+    /** Optional tools the school has turned off. */
+    disabledFeatures: SchoolFeature[]
   }
   programs: { id: string; name: string }[]
   announcements: Announcement[]

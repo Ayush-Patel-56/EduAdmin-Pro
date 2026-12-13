@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, CircleCheck, Copy, Hash, Loader2, Pencil, Plus, RefreshCw, Trash2, TriangleAlert, Users } from 'lucide-react'
+import { Check, CircleCheck, Copy, Hash, Loader2, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, TriangleAlert, Users } from 'lucide-react'
 import { api } from '@/lib/api'
 import { Dialog } from '@/components/ui/Dialog'
 import { ErrorBanner } from '@/components/ui/form'
@@ -13,8 +13,10 @@ import type { MouStatus } from '../useDashboard'
 import { useAdminContext } from '../adminContext'
 import { RegenerateCodeDialog } from '../RegenerateCodeDialog'
 import { MembersDialog } from './MembersDialog'
+import type { SchoolFeature } from '@/features/school-features/catalog'
+import { FeaturesDialog } from '@/features/school-features/FeaturesDialog'
 
-type ApiSchool = { id: string; inviteCode: string; adminInviteCode: string; classesLabel: string; mouStatus: MouStatus; isOwner: boolean } &
+type ApiSchool = { id: string; inviteCode: string; adminInviteCode: string; classesLabel: string; mouStatus: MouStatus; isOwner: boolean; disabledFeatures: SchoolFeature[] } &
   Omit<SchoolFormValues, 'mouStartDate' | 'mouEndDate' | 'contactPerson' | 'phone' | 'email' | 'address' | 'gstNumber'> & {
     mouStartDate: string | null
     mouEndDate: string | null
@@ -34,6 +36,7 @@ type Modal =
   | { kind: 'delete'; school: ApiSchool }
   | { kind: 'clear'; school: ApiSchool }
   | { kind: 'members'; school: ApiSchool }
+  | { kind: 'features'; school: ApiSchool }
   | null
 
 export function SchoolsTab() {
@@ -93,6 +96,7 @@ export function SchoolsTab() {
               onDelete={() => setModal({ kind: 'delete', school })}
               onClear={() => setModal({ kind: 'clear', school })}
               onMembers={() => setModal({ kind: 'members', school })}
+              onFeatures={() => setModal({ kind: 'features', school })}
             />
           ))}
         </div>
@@ -122,6 +126,7 @@ export function SchoolsTab() {
         />
       )}
       {modal?.kind === 'clear' && <ClearDataDialog school={modal.school} onClose={() => setModal(null)} />}
+      {modal?.kind === 'features' && <FeaturesDialog school={modal.school} onClose={() => setModal(null)} />}
       {modal?.kind === 'members' && (
         <MembersDialog schoolId={modal.school.id} schoolName={modal.school.name} callerIsOwner={modal.school.isOwner} onClose={() => setModal(null)} />
       )}
@@ -138,9 +143,10 @@ type SchoolCardProps = {
   onDelete: () => void
   onClear: () => void
   onMembers: () => void
+  onFeatures: () => void
 }
 
-function SchoolCard({ school, active, switching, onActivate, onEdit, onDelete, onClear, onMembers }: SchoolCardProps) {
+function SchoolCard({ school, active, switching, onActivate, onEdit, onDelete, onClear, onMembers, onFeatures }: SchoolCardProps) {
   const ownerOnly = school.isOwner ? undefined : 'Only the school owner can do this'
   return (
     <article
@@ -178,9 +184,15 @@ function SchoolCard({ school, active, switching, onActivate, onEdit, onDelete, o
         <CodeRow title="Teacher invite code" code={school.inviteCode} tone="amber" schoolId={school.id} kind="TEACHER" />
         <CodeRow title="Admin invite code" code={school.adminInviteCode} tone="indigo" schoolId={school.id} kind="ADMIN" />
 
-        <button type="button" onClick={onMembers} className={`${btnSecondary} mt-3 h-9 w-full text-xs`}>
-          <Users className="size-3.5" /> Members
-        </button>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" onClick={onMembers} className={`${btnSecondary} h-9 text-xs`}>
+            <Users className="size-3.5" /> Members
+          </button>
+          <button type="button" onClick={onFeatures} className={`${btnSecondary} h-9 text-xs`}>
+            <SlidersHorizontal className="size-3.5" /> Features
+            {school.disabledFeatures.length > 0 && <span className="text-slate-400">({school.disabledFeatures.length} off)</span>}
+          </button>
+        </div>
         {!active && (
           <button type="button" onClick={onActivate} disabled={switching} className={`${btnSecondary} mt-3 h-9 w-full text-xs`}>
             {switching ? 'Switching…' : 'Switch to this school'}

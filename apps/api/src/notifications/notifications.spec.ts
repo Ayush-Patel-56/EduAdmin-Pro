@@ -156,8 +156,17 @@ describe('DigestService: the daily report digest', () => {
     expect(prisma.faculty.findMany.mock.calls[0][0].where).toEqual({ schoolId: 's1', status: 'ACTIVE', batchAssignments: { some: {} } });
     // Only schools they are still an active member of; a teacher on leave still gets theirs, an inactive one doesn't.
     const select = prisma.user.findUnique.mock.calls[0][0].select;
-    expect(select.memberships.where).toEqual({ status: 'ACTIVE' });
+    expect(select.memberships.where).toEqual({ status: 'ACTIVE', school: { NOT: { disabledFeatures: { has: 'DAILY_REPORTS' } } } });
     expect(select.facultyProfiles.where).toEqual({ status: { not: 'INACTIVE' } });
+  });
+
+  it('leaves out schools that have turned Daily Reports off, and with none left there is no digest', async () => {
+    const { prisma, service } = build();
+    // The membership filter drops those schools, so a user whose only school has it off has none left.
+    prisma.user.findUnique.mockResolvedValue({ fullName: 'Asha', memberships: [], facultyProfiles: [{ id: 'f1', schoolId: 's1', _count: { batchAssignments: 2 } }] });
+    await expect(service.build('u1', day)).resolves.toBeNull();
+    expect(prisma.user.findUnique.mock.calls[0][0].select.memberships.where.school).toEqual({ NOT: { disabledFeatures: { has: 'DAILY_REPORTS' } } });
+    expect(prisma.dailyReport.findMany).not.toHaveBeenCalled();
   });
 
   it('a teacher in two schools gets a section for each (on leave in one still counts)', async () => {

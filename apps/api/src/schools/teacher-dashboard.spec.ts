@@ -12,7 +12,7 @@ describe('SchoolsService.teacherDashboard: assignments to grade', () => {
       user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ accountType: 'TEACHER' }) },
       schoolMembership: {
         findFirst: vi.fn().mockResolvedValue({
-          school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, programs: [], announcements: [] },
+          school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, disabledFeatures: [] as string[], programs: [], announcements: [] },
         }),
       },
       faculty: { findUnique: vi.fn().mockResolvedValue({ id: 'f1', status, batchAssignments: [{ batchId: 'b1' }, { batchId: 'b2' }] }) },
@@ -60,7 +60,7 @@ describe('SchoolsService.teacherDashboard: pending daily reports', () => {
         user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ accountType: 'TEACHER' }) },
         schoolMembership: {
           findFirst: vi.fn().mockResolvedValue({
-            school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, programs: [], announcements: [] },
+            school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, disabledFeatures: [] as string[], programs: [], announcements: [] },
           }),
         },
         faculty: { findUnique: vi.fn().mockResolvedValue({ id: 'f1', status: 'ACTIVE', batchAssignments: [{ batchId: 'b1' }, { batchId: 'b2' }] }) },
@@ -87,7 +87,7 @@ describe('SchoolsService.teacherDashboard: feedback from admin', () => {
       user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ accountType: 'TEACHER' }) },
       schoolMembership: {
         findFirst: vi.fn().mockResolvedValue({
-          school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, programs: [], announcements: [] },
+          school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, disabledFeatures: [] as string[], programs: [], announcements: [] },
         }),
       },
       faculty: { findUnique: vi.fn().mockResolvedValue({ id: 'f1', status, batchAssignments: [] }) },
@@ -119,6 +119,17 @@ describe('SchoolsService.teacherDashboard: feedback from admin', () => {
     expect(out.adminFeedback).toEqual([]);
     expect(prisma.feedback.findMany).not.toHaveBeenCalled();
   });
+
+  it("none when the school has Feedback turned off, and the dashboard says what's off", async () => {
+    const { prisma, service } = build('ACTIVE');
+    prisma.schoolMembership.findFirst.mockResolvedValue({
+      school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, disabledFeatures: ['FEEDBACK'], programs: [], announcements: [] },
+    });
+    const out = await service.teacherDashboard({ userId: 'u1' } as never);
+    expect(out.adminFeedback).toEqual([]);
+    expect(prisma.feedback.findMany).not.toHaveBeenCalled();
+    expect(out.school?.disabledFeatures).toEqual(['FEEDBACK']);
+  });
 });
 
 describe('SchoolsService.teacherDashboard: upcoming tests', () => {
@@ -130,7 +141,7 @@ describe('SchoolsService.teacherDashboard: upcoming tests', () => {
         user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ accountType: 'TEACHER' }) },
         schoolMembership: {
           findFirst: vi.fn().mockResolvedValue({
-            school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, programs: [], announcements: [] },
+            school: { id: 's1', name: 'S', board: 'CBSE', classes: [], mouStartDate: null, mouEndDate: null, disabledFeatures: [] as string[], programs: [], announcements: [] },
           }),
         },
         faculty: { findUnique: vi.fn().mockResolvedValue({ id: 'f1', status: 'ACTIVE', batchAssignments: [{ batchId: 'b1' }] }) },
