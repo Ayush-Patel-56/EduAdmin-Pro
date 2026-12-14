@@ -150,30 +150,22 @@ const mouLabel: Record<MouStatus, { text: string; className: string }> = {
   NOT_SET: { text: 'Not set', className: 'text-slate-900' },
 }
 
-/** "6th".."12th" → "6".."12"; anything else (e.g. "12th Pass") is kept as is. */
-const shortClass = (c: string) => c.match(/^(\d+)(st|nd|rd|th)$/)?.[1] ?? c
-
 function Institution({ school, onJoin }: { school: TeacherDashboard['school']; onJoin: () => void }) {
   const mou = mouLabel[school?.mouStatus ?? 'NOT_SET']
   return (
-    <section className="flex flex-col gap-5 rounded-xl border border-slate-300 bg-slate-200/50 p-6 sm:flex-row sm:items-center xl:col-span-2">
-      <div className="flex flex-1 items-center gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700">
-          <Building2 className="size-5" />
-        </span>
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-slate-700 uppercase">Institution Information</p>
-          <p className="text-sm font-bold text-slate-900">{school?.name ?? 'Not set'}</p>
-          {!school && (
-            <button type="button" onClick={onJoin} className="text-xs font-medium text-brand-600 hover:underline">
-              Join your school with its code
-            </button>
-          )}
-        </div>
-      </div>
-      <dl className="flex flex-wrap gap-x-8 gap-y-3">
+    <section className="rounded-xl border border-slate-200 bg-white p-5 xl:col-span-2">
+      <h2 className="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
+        <Building2 className="size-5 text-slate-700" /> Institution Information
+      </h2>
+      <p className="text-lg font-bold text-slate-900">{school?.name ?? 'Not set'}</p>
+      {!school && (
+        <button type="button" onClick={onJoin} className="text-xs font-medium text-brand-600 hover:underline">
+          Join your school with its code
+        </button>
+      )}
+      <dl className="mt-4 grid gap-4 sm:grid-cols-3">
         <Fact label="Board">{school?.board ?? 'Not set'}</Fact>
-        <Fact label="Active Classes">{school ? school.classes.map(shortClass).join(', ') : 'Not set'}</Fact>
+        <Fact label="Active Classes">{school ? school.classesLabel || 'None' : 'Not set'}</Fact>
         <Fact label="MOU Status">
           <span className={mou.className}>{mou.text}</span>
         </Fact>
@@ -184,9 +176,9 @@ function Institution({ school, onJoin }: { school: TeacherDashboard['school']; o
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div>
+    <div className="rounded-lg border border-slate-200 p-4">
       <dt className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">{label}</dt>
-      <dd className="text-sm font-semibold text-slate-900">{children}</dd>
+      <dd className="mt-1.5 text-sm font-bold text-slate-900">{children}</dd>
     </div>
   )
 }

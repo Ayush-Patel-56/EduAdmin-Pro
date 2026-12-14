@@ -141,7 +141,7 @@ export function TeacherPortalPage() {
         {counselingOn && <Kpi icon={MessageSquare} label="Counseling Sessions Logged" value={k?.counselingSessions} />}
       </div>
 
-      <div className={`mt-6 grid gap-6 ${materialsOn || counselingOn ? 'xl:grid-cols-[minmax(0,1fr)_400px]' : ''}`}>
+      <div className={`mt-6 grid gap-6 ${materialsOn || counselingOn ? '2xl:grid-cols-[minmax(0,1fr)_400px]' : ''}`}>
         <Card
           title="Faculty Directory"
           action={

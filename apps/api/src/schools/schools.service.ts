@@ -230,6 +230,7 @@ export class SchoolsService {
             name: school.name,
             board: school.board,
             classes: school.classes,
+            classesLabel: classesLabel(school.classes),
             academicYearStartMonth: school.academicYearStartMonth,
             mouStartDate: toIsoDate(school.mouStartDate),
             mouEndDate: toIsoDate(school.mouEndDate),

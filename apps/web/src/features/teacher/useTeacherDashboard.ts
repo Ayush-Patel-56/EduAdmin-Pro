@@ -15,6 +15,8 @@ export type TeacherDashboard = {
     name: string
     board: string
     classes: string[]
+    /** The same "6th - 12th" summary the admin dashboard shows. */
+    classesLabel: string
     academicYearStartMonth: number
     mouStartDate: string | null
     mouEndDate: string | null

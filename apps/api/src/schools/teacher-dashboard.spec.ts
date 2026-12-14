@@ -37,6 +37,14 @@ describe('SchoolsService.teacherDashboard: assignments to grade', () => {
     });
   });
 
+  it('summarises the school classes the same way as the admin dashboard (#152)', async () => {
+    const { prisma, service } = build('ACTIVE');
+    const school = { id: 's1', name: 'S', board: 'CBSE', classes: ['12th', '9th', '10th', '11th'], mouStartDate: null, mouEndDate: null, disabledFeatures: [] as string[], programs: [], announcements: [] };
+    prisma.schoolMembership.findFirst.mockResolvedValue({ school });
+    const out = await service.teacherDashboard({ userId: 'u1' } as never);
+    expect(out.school?.classesLabel).toBe('9th - 12th');
+  });
+
   it('an inactive teacher sees nothing to grade and no classes', async () => {
     const { prisma, schedule, service } = build('INACTIVE');
     const out = await service.teacherDashboard({ userId: 'u1' } as never);
