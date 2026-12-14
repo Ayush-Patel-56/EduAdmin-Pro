@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Filter, Loader2, Search, UserRound } from 'lucide-react'
 import { ErrorBanner } from '@/components/ui/form'
@@ -14,7 +14,9 @@ import {
 } from '@/features/students/api'
 import { COUNSELING_STATUS_LABELS, COUNSELING_TYPE_LABELS, useTeacherSessions } from '@/features/counseling/api'
 import { useFeatureOn } from '@/features/school-features/useSchoolFeatures'
+import { Card } from './StudentPerformanceCards'
 import { StudentYear } from './StudentYear'
+import { reportAccess, useStudentYear } from './studentYearAccess'
 import { useTeacherContext } from './useTeacherDashboard'
 
 const pill =
@@ -49,6 +51,14 @@ export function TeacherStudentsPage() {
   const selected = params.get('student')
   const select = (id: string) => setParams({ student: id }, { replace: true })
   const detail = useTeacherStudent(selected)
+  // The report and counseling notes load alongside the profile, from the picked id. The
+  // student's batch comes from the roster row, or the profile when opened from a link.
+  const myBatchIds = useMemo(() => (structure?.batches ?? []).map((b) => b.id), [structure])
+  const row = roster.data?.items.find((s) => s.id === selected)
+  const studentBatchId = row ? (row.batch?.id ?? null) : detail.data ? (detail.data.batch?.id ?? null) : undefined
+  const year = useStudentYear(selected, structure ? reportAccess(studentBatchId, myBatchIds) : 'unknown')
+  const counselingOn = useFeatureOn('COUNSELING')
+  const sessions = useTeacherSessions({ studentId: selected ?? undefined }, counselingOn && !!selected)
   const classes = dashboard?.school?.classes ?? []
   const batches = (structure?.batches ?? []).filter((b) => !sidebarProgram || b.programId === sidebarProgram)
 
@@ -149,7 +159,7 @@ export function TeacherStudentsPage() {
           ) : detail.error ? (
             <ErrorBanner message={detail.error.message} />
           ) : (
-            detail.data && <StudentDetailView student={detail.data} />
+            detail.data && <StudentDetailView student={detail.data} year={year} sessions={counselingOn ? sessions : null} />
           )}
         </section>
       </div>
@@ -157,18 +167,11 @@ export function TeacherStudentsPage() {
   )
 }
 
-function Card({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
-  return (
-    <div className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm ${className ?? ''}`}>
-      {title && <h2 className="mb-4 text-sm font-bold text-slate-900">{title}</h2>}
-      {children}
-    </div>
-  )
-}
+type Sessions = ReturnType<typeof useTeacherSessions>
 
 const dash = (v: string | number | null) => (v === null || v === '' ? '—' : String(v))
 
-function StudentDetailView({ student }: { student: TeacherStudentDetail }) {
+function StudentDetailView({ student, year, sessions }: { student: TeacherStudentDetail; year: ReturnType<typeof useStudentYear>; sessions: Sessions | null }) {
   return (
     <div className="space-y-6">
       <Card>
@@ -206,44 +209,38 @@ function StudentDetailView({ student }: { student: TeacherStudentDetail }) {
         </dl>
       </Card>
 
-      <StudentYear studentId={student.id} />
+      <StudentYear year={year} />
 
       <div className="grid gap-6 xl:grid-cols-2">
-          <Card title="Batch Enrollments">
-            {student.enrollments.length === 0 ? (
-              <p className="text-sm text-slate-500 italic">No batch enrollments recorded.</p>
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {student.enrollments.map((e) => (
-                  <li key={e.id} className="flex items-center justify-between py-2 text-sm">
-                    <span className="font-medium text-slate-800">
-                      {e.batch} <span className="text-xs text-slate-400">({e.program})</span>
-                      {!e.batchExists && <span className="ml-1 text-xs text-slate-400 italic">· batch deleted</span>}
-                    </span>
-                    <span className="text-xs text-slate-500">
-                      {e.rollNumber && `Roll ${e.rollNumber} · `}
-                      {e.enrolledOn ? formatDay(e.enrolledOn) : '—'}
-                      {e.endedOn ? ` – ${formatDay(e.endedOn)}` : ' – now'}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-          <CounselingNotes studentId={student.id} />
+        <Card title="Batch Enrollments">
+          {student.enrollments.length === 0 ? (
+            <p className="text-sm text-slate-500 italic">No batch enrollments recorded.</p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {student.enrollments.map((e) => (
+                <li key={e.id} className="flex items-center justify-between py-2 text-sm">
+                  <span className="font-medium text-slate-800">
+                    {e.batch} <span className="text-xs text-slate-400">({e.program})</span>
+                    {!e.batchExists && <span className="ml-1 text-xs text-slate-400 italic">· batch deleted</span>}
+                  </span>
+                  <span className="text-xs text-slate-500">
+                    {e.rollNumber && `Roll ${e.rollNumber} · `}
+                    {e.enrolledOn ? formatDay(e.enrolledOn) : '—'}
+                    {e.endedOn ? ` – ${formatDay(e.endedOn)}` : ' – now'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        {sessions && <CounselingNotesCard sessions={sessions} />}
       </div>
     </div>
   )
 }
 
-/** Left out when the school has Counseling turned off. */
-function CounselingNotes({ studentId }: { studentId: string }) {
-  return useFeatureOn('COUNSELING') ? <CounselingNotesCard studentId={studentId} /> : null
-}
-
 /** The sessions this teacher held with the student (their own notes only). */
-function CounselingNotesCard({ studentId }: { studentId: string }) {
-  const sessions = useTeacherSessions({ studentId })
+function CounselingNotesCard({ sessions }: { sessions: Sessions }) {
   return (
     <Card title="Counseling Notes">
       {sessions.isPending ? (

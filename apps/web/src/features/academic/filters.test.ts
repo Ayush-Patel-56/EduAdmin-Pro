@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ALL, savedFor } from './filters'
+import { ALL, batchForProgram, savedFor } from './filters'
 
 const store = new Map<string, string>()
 beforeEach(() => {
@@ -35,5 +35,21 @@ describe('sidebar filters: the saved choice for the school', () => {
 
   it('a school with nothing saved starts from all programs and batches', () => {
     expect(savedFor({ key: 'filters:none', programId: 'x', batchId: 'y' }, 'filters:s2')).toEqual({ key: 'filters:s2', programId: ALL, batchId: ALL })
+  })
+})
+
+describe('sidebar filters: changing the program', () => {
+  const batches = [{ id: 'b-jee', programId: 'p-jee' }, { id: 'b-neet', programId: 'p-neet' }]
+
+  it('keeps a batch of the new program', () => {
+    expect(batchForProgram(batches, 'b-jee', 'p-jee')).toBe('b-jee')
+  })
+
+  it('clears a batch of another program', () => {
+    expect(batchForProgram(batches, 'b-jee', 'p-neet')).toBe(ALL)
+  })
+
+  it('resets the batch to All when Program is set to All (#125)', () => {
+    expect(batchForProgram(batches, 'b-jee', ALL)).toBe(ALL)
   })
 })
