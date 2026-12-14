@@ -8,6 +8,7 @@ import { ChaptersTab } from './ChaptersTab'
 import { exportMasterSheet } from './exportMaster'
 import { ImportCurriculumDialog } from './ImportCurriculumDialog'
 import { MasterSheetTab } from './MasterSheetTab'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 
 type Tab = 'chapters' | 'master'
 
@@ -77,7 +78,7 @@ export function CurriculumPage() {
         )}
       </div>
 
-      <div role="tablist" aria-label="Curriculum views" className="mt-6 flex gap-2 overflow-x-auto overflow-y-hidden border-b border-slate-200">
+      <ScrollFade role="tablist" aria-label="Curriculum views" outerClassName="mt-6" fade="from-slate-50" className="flex gap-2 overflow-y-hidden border-b border-slate-200">
         <TabButton active={tab === 'chapters'} onClick={() => go({ tab: 'chapters' })}>
           <BookOpen className="size-4" /> Chapters &amp; Concepts
         </TabButton>
@@ -91,7 +92,7 @@ export function CurriculumPage() {
             {MASTER_FIELDS.length} Fields
           </span>
         </TabButton>
-      </div>
+      </ScrollFade>
 
       <div className="mt-6">
         {optionsError && (

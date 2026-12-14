@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { CircleCheck, Clock, type LucideIcon } from 'lucide-react'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 
 /** Full-width tab bar right under the top bar (it bleeds through the page padding of the portal shell). */
 export function ReportTabBar({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="tablist" aria-label={label} className="-mx-4 -mt-6 mb-7 flex gap-7 overflow-x-auto border-b border-slate-200 bg-white px-4 sm:-mx-6 sm:px-6 lg:-mt-8">
+    <ScrollFade role="tablist" aria-label={label} outerClassName="-mx-4 -mt-6 mb-7 sm:-mx-6 lg:-mt-8" className="flex gap-7 border-b border-slate-200 bg-white px-4 sm:px-6">
       {children}
-    </div>
+    </ScrollFade>
   )
 }
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Loader2, type LucideIcon } from 'lucide-react'
 import { Select } from '@/components/ui/Select'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { DIFFICULTY_LABELS, PHASE_LABELS, TEST_TYPE_LABELS, TYPE_LABELS, type Difficulty, type QuestionType, type TestPhase, type TestType } from './api'
 
 const DIFFICULTY_STYLE: Record<Difficulty, string> = {
@@ -100,7 +101,7 @@ export function Kpi({ label, value, hint, icon: Icon, tone }: { label: string; v
 /** Underlined tabs, as on the other management pages. */
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { key: T; label: string; icon?: LucideIcon }[]; value: T; onChange: (t: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="-mb-px flex gap-6 overflow-x-auto border-b border-slate-200">
+    <ScrollFade role="tablist" aria-label={label} outerClassName="-mb-px" fade="from-slate-50" className="flex gap-6 border-b border-slate-200">
       {tabs.map(({ key, label: text, icon: Icon }) => (
         <button
           key={key}
@@ -113,7 +114,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
           {Icon && <Icon className="size-4" />} {text}
         </button>
       ))}
-    </div>
+    </ScrollFade>
   )
 }
 

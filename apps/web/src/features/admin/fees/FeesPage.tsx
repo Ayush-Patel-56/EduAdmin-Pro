@@ -204,7 +204,7 @@ function ActionButtons({ onExport, onImport, primary, onPrimary, canExport }: { 
 
 function Pager({ page, pages, total, noun, onPage }: { page: number; pages: number; total: number; noun: string; onPage: (p: number) => void }) {
   return (
-    <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row">
       <p className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
         Showing {total ? (page - 1) * PAGE + 1 : 0}-{Math.min(page * PAGE, total)} of {total} {noun}
       </p>

@@ -15,7 +15,7 @@ export type RemoteSearch = (query: string) => Promise<SearchItem[]>
  * records found by `remote` (students today; classes and reports as those
  * modules ship).
  */
-export function GlobalSearch({ items, remote }: { items: SearchItem[]; remote?: RemoteSearch }) {
+export function GlobalSearch({ items, remote, onGo }: { items: SearchItem[]; remote?: RemoteSearch; onGo?: () => void }) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -54,6 +54,7 @@ export function GlobalSearch({ items, remote }: { items: SearchItem[]; remote?: 
     navigate(item.to)
     setQuery('')
     setOpen(false)
+    onGo?.()
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {

@@ -5,6 +5,7 @@ import { CircleCheck, CircleX, Clock, FileText, Loader2, RefreshCw, Search } fro
 import { api } from '@/lib/api'
 import { todayIst } from '@/lib/dates'
 import { ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { StudentAvatar } from '@/features/students/StudentAvatar'
 import { SPECIAL_TYPE_LABELS } from '@/features/schedule/api'
 import { formatDate } from '@/features/portal/format'
@@ -214,21 +215,23 @@ export function AttendancePage() {
             ) : students.length === 0 ? (
               <p className="px-6 py-10 text-center text-sm text-slate-400 italic">No active students in {selected?.batch.name ?? 'this batch'}.</p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] text-left">
-                  <thead>
+              // Below sm each student is a card: name and note on top, the four buttons underneath,
+              // so Absent, Late and Excused are never off screen. From sm up it is the table.
+              <ScrollFade>
+                <table className="block w-full text-left sm:table sm:min-w-[680px]">
+                  <thead className="hidden sm:table-header-group">
                     <tr className="border-b border-slate-100">
                       <th className="px-6 py-3.5 text-[11px] font-bold tracking-wider text-slate-500 uppercase">Student</th>
                       <th className="px-6 py-3.5 text-center text-[11px] font-bold tracking-wider text-slate-500 uppercase">Attendance Status</th>
                       <th className="px-6 py-3.5 text-right text-[11px] font-bold tracking-wider text-slate-500 uppercase">Notes</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="block sm:table-row-group">
                     {shown.map((s) => {
                       const m = marks[s.id] ?? { status: null, note: '' }
                       return (
-                        <tr key={s.id} className="border-b border-slate-50 align-top last:border-0">
-                          <td className="px-6 py-3.5">
+                        <tr key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 border-b border-slate-100 px-4 py-4 align-top last:border-0 sm:table-row sm:border-slate-50 sm:p-0">
+                          <td className="order-1 block min-w-0 sm:table-cell sm:px-6 sm:py-3.5">
                             <div className="flex items-center gap-3">
                               <StudentAvatar name={s.fullName} photoUrl={s.photoUrl} />
                               <div>
@@ -237,8 +240,8 @@ export function AttendancePage() {
                               </div>
                             </div>
                           </td>
-                          <td className="px-6 py-3.5 text-center">
-                            <div role="radiogroup" aria-label={`Attendance for ${s.fullName}`} className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                          <td className="order-3 col-span-2 block sm:table-cell sm:px-6 sm:py-3.5 sm:text-center">
+                            <div role="radiogroup" aria-label={`Attendance for ${s.fullName}`} className="flex w-full rounded-lg border border-slate-200 bg-slate-50 p-0.5 sm:inline-flex sm:w-auto">
                               {STATUSES.map((status) => (
                                 <button
                                   key={status}
@@ -246,14 +249,14 @@ export function AttendancePage() {
                                   role="radio"
                                   aria-checked={m.status === status}
                                   onClick={() => mark(s.id, { status })}
-                                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${m.status === status ? STATUS_ON[status] : 'text-slate-700 hover:bg-white'}`}
+                                  className={`flex-1 rounded-md px-2 py-2 text-xs font-semibold transition sm:flex-none sm:px-3 sm:py-1.5 ${m.status === status ? STATUS_ON[status] : 'text-slate-700 hover:bg-white'}`}
                                 >
                                   {STATUS_LABELS[status]}
                                 </button>
                               ))}
                             </div>
                           </td>
-                          <td className="px-6 py-3.5 text-right">
+                          <td className={`block text-right sm:table-cell sm:px-6 sm:py-3.5 ${noteOpen(s.id) ? 'order-4 col-span-2' : 'order-2'}`}>
                             {noteOpen(s.id) ? (
                               <input
                                 value={m.note}
@@ -261,7 +264,7 @@ export function AttendancePage() {
                                 onChange={(e) => mark(s.id, { note: e.target.value })}
                                 placeholder="Add a note..."
                                 aria-label={`Note for ${s.fullName}`}
-                                className="h-9 w-52 rounded-lg border border-slate-200 px-3 text-xs focus:outline-none"
+                                className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs focus:outline-none sm:w-52"
                               />
                             ) : (
                               <button type="button" onClick={() => openNote(s.id)} aria-label={`Add a note for ${s.fullName}`} className="rounded-lg border border-slate-200 p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-700">
@@ -273,11 +276,11 @@ export function AttendancePage() {
                       )
                     })}
                     {shown.length === 0 && (
-                      <tr><td colSpan={3} className="px-6 py-8 text-center text-sm text-slate-400 italic">No student matches “{search}”.</td></tr>
+                      <tr className="block sm:table-row"><td colSpan={3} className="block px-6 py-8 text-center text-sm text-slate-400 italic sm:table-cell">No student matches “{search}”.</td></tr>
                     )}
                   </tbody>
                 </table>
-              </div>
+              </ScrollFade>
             )}
           </section>
 

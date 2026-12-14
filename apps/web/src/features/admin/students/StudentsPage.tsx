@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText, Loader2
 import { api } from '@/lib/api'
 import { Dialog } from '@/components/ui/Dialog'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { removalLines } from '@/features/students/api'
 import { ALL } from '@/features/academic/filters'
 import {
@@ -163,7 +164,7 @@ export function StudentsPage() {
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <ScrollFade>
                 <table className="w-full min-w-[860px] text-left text-sm">
                   <thead className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                     <tr className="border-b border-slate-100">
@@ -215,7 +216,7 @@ export function StudentsPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollFade>
               <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs text-slate-600">
                 <p className="font-medium">
                   Showing {from} to {to} of {data.total} entries

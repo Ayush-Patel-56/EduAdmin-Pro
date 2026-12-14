@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
-import { HelpCircle, LogOut, Menu, Settings, X, type LucideIcon } from 'lucide-react'
+import { HelpCircle, LogOut, Menu, Search, Settings, X, type LucideIcon } from 'lucide-react'
 import { useDismiss } from '@/components/ui/useDismiss'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { useLogout } from '@/features/auth/session'
 import { preferencesOf, type AccentTheme, type Me } from '@/features/auth/types'
 import { GlobalSearch, type RemoteSearch, type SearchItem } from './GlobalSearch'
@@ -64,6 +65,15 @@ export function PortalShell({
   const [menuOpen, setMenuOpen] = useState(false)
   const [dialog, setDialog] = useState<Dialog>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchRef = useRef<HTMLDivElement>(null)
+  const closeSearch = useCallback(() => setSearchOpen(false), [])
+  useDismiss(searchRef, searchOpen, closeSearch)
+  function toggleSearch() {
+    setSearchOpen((open) => !open)
+    // Focus the box once the row is shown.
+    requestAnimationFrame(() => searchRef.current?.querySelector('input')?.focus())
+  }
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   const closeDialog = useCallback(() => setDialog(null), [])
   const openPreferences = useCallback(() => setDialog('preferences'), [])
@@ -111,7 +121,7 @@ export function PortalShell({
 
       <div className="space-y-3 px-4">{selectors}</div>
 
-      <nav className="mt-6 flex-1 space-y-0.5 overflow-y-auto px-4 pb-4">
+      <ScrollFade axis="y" role="navigation" outerClassName="mt-5 flex min-h-0 flex-1 flex-col" className="min-h-0 flex-1 space-y-0.5 px-4 pb-4">
         {nav.map(({ path, label, icon: Icon }) => (
           <NavLink
             key={path}
@@ -119,7 +129,7 @@ export function PortalShell({
             end={!path}
             onClick={() => setNavOpen(false)}
             className={({ isActive }) =>
-              `relative flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm transition ${
+              `relative flex items-center gap-3 rounded-lg px-4 py-2 text-sm transition ${
                 isActive
                   ? 'bg-brand-50 font-semibold text-slate-900 before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-600'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -130,7 +140,7 @@ export function PortalShell({
             {label}
           </NavLink>
         ))}
-      </nav>
+      </ScrollFade>
 
       <div className="border-t border-slate-200 px-6 py-5">
         <button
@@ -174,10 +184,25 @@ export function PortalShell({
           >
             <Menu className="size-5" />
           </button>
-          <div className="hidden min-w-0 flex-1 sm:block">
-            <GlobalSearch items={searchItems} remote={searchRemote} />
+          {/* One search box: a row under the header on phones (opened by the icon), inline from sm up. */}
+          <div
+            ref={searchRef}
+            className={`${searchOpen ? 'absolute inset-x-0 top-full border-b border-slate-200 bg-white px-4 py-3 shadow-sm' : 'hidden'} sm:static sm:block sm:min-w-0 sm:flex-1 sm:border-0 sm:p-0 sm:shadow-none`}
+          >
+            <GlobalSearch items={searchItems} remote={searchRemote} onGo={() => setSearchOpen(false)} />
           </div>
           <div className="ml-auto flex items-center gap-4 sm:gap-5">
+            <button
+              type="button"
+              onClick={toggleSearch}
+              // Outside clicks close the row; this button toggles it itself.
+              onPointerDown={(e) => e.stopPropagation()}
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              className="rounded p-1.5 text-slate-600 hover:bg-slate-100 sm:hidden"
+            >
+              <Search className="size-5" />
+            </button>
             <HeaderButton icon={HelpCircle} label="Help Center" onClick={() => setDialog('help')} />
             <NotificationsMenu />
             <HeaderButton icon={Settings} label="Account Preferences" onClick={openPreferences} />

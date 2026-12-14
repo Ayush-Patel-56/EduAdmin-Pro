@@ -6,6 +6,7 @@ import { FacultyTab } from './FacultyTab'
 import { ProgramsTab } from './ProgramsTab'
 import { PromotionTab } from './PromotionTab'
 import { SchoolsTab } from './SchoolsTab'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 
 const TABS = [
   { id: 'schools', label: 'Schools' },
@@ -29,7 +30,7 @@ export function AcademicPlanningPage() {
       <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Academic Planning</h1>
       <p className="mt-1 text-sm text-slate-500">Manage programs, batches, subjects, and syllabus coverage across the institution</p>
 
-      <div role="tablist" aria-label="Academic planning sections" className="mt-6 flex gap-6 overflow-x-auto overflow-y-hidden border-b border-slate-200">
+      <ScrollFade role="tablist" aria-label="Academic planning sections" outerClassName="mt-6" fade="from-slate-50" className="flex gap-6 overflow-y-hidden border-b border-slate-200">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -44,7 +45,7 @@ export function AcademicPlanningPage() {
             {t.label}
           </button>
         ))}
-      </div>
+      </ScrollFade>
 
       <div role="tabpanel" className="mt-6">
         {tab === 'schools' && <SchoolsTab />}
