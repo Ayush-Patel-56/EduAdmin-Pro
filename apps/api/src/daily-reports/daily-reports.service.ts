@@ -127,20 +127,36 @@ export class DailyReportsService {
   async options(scope: TeacherScope) {
     const today = toIsoDate(istToday())!;
     if (!scope.active || !scope.facultyId) return { today, active: false, batches: [], subjects: ['General'] };
-    const [batches, faculty, slots, specials] = await Promise.all([
+    const [batches, subjects] = await Promise.all([
       this.prisma.batch.findMany({
         where: { schoolId: scope.schoolId, id: { in: scope.batchIds } },
         select: { id: true, name: true, program: { select: { name: true } } },
         orderBy: { name: 'asc' },
       }),
-      this.prisma.faculty.findUnique({ where: { id: scope.facultyId }, select: { primarySubject: true, subjects: true } }),
+      this.subjectsOf(scope, scope.facultyId),
+    ]);
+    return {
+      today,
+      active: true,
+      batches: batches.map((b) => ({ id: b.id, name: b.name, program: b.program.name })),
+      subjects,
+    };
+  }
+
+  /**
+   * The subjects a teacher can report: their own subjects first, then what their
+   * timetable says they teach, then General (for substitutions and classes with no subject).
+   */
+  private async subjectsOf(scope: TeacherScope, facultyId: string) {
+    const [faculty, slots, specials] = await Promise.all([
+      this.prisma.faculty.findUnique({ where: { id: facultyId }, select: { primarySubject: true, subjects: true } }),
       this.prisma.scheduleSlot.findMany({
-        where: { schoolId: scope.schoolId, facultyId: scope.facultyId, batchId: { in: scope.batchIds } },
+        where: { schoolId: scope.schoolId, facultyId, batchId: { in: scope.batchIds } },
         select: { subject: true },
         distinct: ['subject'],
       }),
       this.prisma.specialClass.findMany({
-        where: { schoolId: scope.schoolId, facultyId: scope.facultyId, batchId: { in: scope.batchIds }, subject: { not: null } },
+        where: { schoolId: scope.schoolId, facultyId, batchId: { in: scope.batchIds }, subject: { not: null } },
         select: { subject: true },
         distinct: ['subject'],
       }),
@@ -155,12 +171,17 @@ export class DailyReportsService {
       seen.add(name.toLowerCase());
       subjects.push(name);
     }
-    return {
-      today,
-      active: true,
-      batches: batches.map((b) => ({ id: b.id, name: b.name, program: b.program.name })),
-      subjects,
-    };
+    return subjects;
+  }
+
+  /** The subject must be one the form offers; an edit may also keep the report's current subject. */
+  private async requireSubject(scope: TeacherScope, facultyId: string, subject: string, current?: string) {
+    const wanted = subject.trim().toLowerCase();
+    if (current && current.trim().toLowerCase() === wanted) return;
+    const allowed = await this.subjectsOf(scope, facultyId);
+    if (!allowed.some((s) => s.toLowerCase() === wanted)) {
+      throw new BadRequestException('Pick one of your subjects, or General');
+    }
   }
 
   /** Your Recent Submissions: the teacher's own reports, newest day first. An inactive teacher has no access (as in the other teacher pages). */
@@ -180,6 +201,7 @@ export class DailyReportsService {
     const now = new Date();
     const date = reportDay(dto.date, now);
     requireBatch(scope, dto.batchId);
+    await this.requireSubject(scope, facultyId, dto.subject);
     return duplicateAsConflict(
       () =>
         this.prisma.$transaction(async (tx) => {
@@ -216,6 +238,7 @@ export class DailyReportsService {
     const date = reportDay(dto.date, now);
     requireBatch(scope, dto.batchId);
     const current = await this.own(scope, facultyId, id);
+    await this.requireSubject(scope, facultyId, dto.subject, current.subject);
     const moved = current.reportDate.getTime() !== date.getTime();
     const submittedAt = moved ? now : current.submittedAt;
     // A move is a new submission for that day; otherwise the teacher changed the content.
@@ -257,7 +280,7 @@ export class DailyReportsService {
   private async own(scope: TeacherScope, facultyId: string, id: string) {
     const row = await this.prisma.dailyReport.findFirst({
       where: { id, schoolId: scope.schoolId, facultyId },
-      select: { batchId: true, reportDate: true, submittedAt: true },
+      select: { batchId: true, reportDate: true, submittedAt: true, subject: true },
     });
     if (!row) throw new NotFoundException('Report not found');
     if (!scope.batchIds.includes(row.batchId)) {

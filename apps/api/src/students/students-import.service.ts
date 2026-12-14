@@ -13,7 +13,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { AADHAAR, ADMISSION_NUMBER, PINCODE } from './students.dto.js';
 import type { StudentImportDto, StudentImportRow } from './students.dto.js';
 import { BLOOD_GROUPS, GENDERS } from './students-options.js';
-import { gradeOf, moveEnrollment } from './students.service.js';
+import { firstEnrolledOn, gradeOf, moveEnrollment } from './students.service.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -438,7 +438,7 @@ export class StudentImportService {
               if (enrollments.length > 0) {
                 const names = await tx.batch.findMany({
                   where: { id: { in: enrollments.map((r) => r.fields!.batchId!) } },
-                  select: { id: true, name: true, program: { select: { name: true } } },
+                  select: { id: true, name: true, startDate: true, program: { select: { name: true } } },
                 });
                 const nameOf = new Map(names.map((b) => [b.id, b]));
                 await tx.studentEnrollment.createMany({
@@ -449,7 +449,7 @@ export class StudentImportService {
                     batchName: nameOf.get(r.fields!.batchId!)!.name,
                     programName: nameOf.get(r.fields!.batchId!)!.program.name,
                     rollNumber: r.fields!.rollNumber,
-                    enrolledOn: today,
+                    enrolledOn: firstEnrolledOn(r.fields!.admissionDate, nameOf.get(r.fields!.batchId!)!.startDate, today),
                   })),
                 });
               }

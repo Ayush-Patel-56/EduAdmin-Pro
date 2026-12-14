@@ -79,8 +79,8 @@ export function SchedulePage() {
                   <span className="block text-xs text-slate-500">{[s.batch.name, s.program.name, s.room].filter(Boolean).join(' • ')}</span>
                 </span>
                 <span className="text-xs text-slate-500">
-                  {formatDay(s.effectiveFrom)} – {s.effectiveTo ? formatDay(s.effectiveTo) : 'ongoing'}
-                  {!s.active && ' • inactive'}
+                  {formatDay(s.runsFrom)} to {s.runsTo ? formatDay(s.runsTo) : 'ongoing'}
+                  {!s.active && ' · inactive'}
                 </span>
                 <span className="ml-auto whitespace-nowrap">
                   <IconButton label={`Edit ${s.day} ${s.subject}`} onClick={() => setDialog({ kind: 'slot', slot: s })} icon={Pencil} />

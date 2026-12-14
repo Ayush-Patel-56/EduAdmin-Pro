@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { withinEntryRange } from '../common/dates.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FilesService } from '../storage/files.service.js';
 import type { AnnouncementDto, AnnouncementQuery } from './announcements.dto.js';
@@ -23,7 +24,7 @@ const SELECT = {
 function dayOf(iso: string) {
   const day = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== iso) throw new BadRequestException('Pick a real date');
-  return day;
+  return withinEntryRange(day, 'Date');
 }
 
 /**

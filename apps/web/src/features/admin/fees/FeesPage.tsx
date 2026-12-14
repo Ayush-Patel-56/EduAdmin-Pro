@@ -321,7 +321,7 @@ function StructuresTab({ schoolId, schoolName, yearStartMonth, onImport }: { sch
       </section>
 
       {dialog?.kind === 'form' && <StructureDialog schoolId={schoolId} structure={dialog.structure} academic={academic} yearStartMonth={yearStartMonth} onSaved={invalidate} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'assess' && <AssessDialog schoolId={schoolId} structure={dialog.structure} onSaved={invalidate} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'assess' && <AssessDialog schoolId={schoolId} structure={dialog.structure} yearStartMonth={yearStartMonth} onSaved={invalidate} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'delete' && (
         <ConfirmDialog
           title="Delete fee structure?"

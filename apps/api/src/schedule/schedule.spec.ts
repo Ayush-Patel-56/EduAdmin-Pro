@@ -259,3 +259,26 @@ describe('time helpers', () => {
     expect(formatMinute(1439)).toBe('11:59 PM');
   });
 });
+
+describe('ScheduleService: when a slot runs, and a stable order (#124, #126)', () => {
+  const day = (iso: string) => new Date(iso + 'T00:00:00Z');
+  const slot = (over: Record<string, unknown>) =>
+    row({ effectiveFrom: day('2026-06-01'), effectiveTo: null, active: true, _count: { occurrences: 0 }, batch: { id: 'b2', name: 'Batch 2', startDate: day('2026-04-01'), endDate: day('2027-03-31'), program: { id: 'p', name: 'JEE' } }, ...over });
+
+  it('shows the slot dates clamped to its batch: the later start and the earlier end', async () => {
+    const { service, prisma } = build();
+    prisma.scheduleSlot.findMany.mockResolvedValueOnce([
+      slot({ id: 'later-slot' }),
+      slot({ id: 'early-slot', effectiveFrom: day('2026-01-01'), effectiveTo: day('2027-06-30') }),
+      slot({ id: 'open-batch', batch: { id: 'b2', name: 'Batch 2', startDate: day('2026-04-01'), endDate: null, program: { id: 'p', name: 'JEE' } } }),
+    ]);
+    const out = await service.adminSlots('school-1', {} as never);
+    expect(out.map((s) => [s.id, s.runsFrom, s.runsTo, s.effectiveFrom])).toEqual([
+      ['later-slot', '2026-06-01', '2027-03-31', '2026-06-01'],
+      ['early-slot', '2026-04-01', '2027-03-31', '2026-01-01'],
+      ['open-batch', '2026-06-01', null, '2026-06-01'],
+    ]);
+    expect(prisma.scheduleSlot.findMany.mock.calls[0][0].orderBy).toEqual([{ dayOfWeek: 'asc' }, { startMinute: 'asc' }, { id: 'asc' }]);
+  });
+});
+

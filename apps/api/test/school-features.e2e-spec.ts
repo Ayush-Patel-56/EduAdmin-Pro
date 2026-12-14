@@ -83,6 +83,11 @@ describe('school feature controls (e2e)', () => {
     await http().put(`/api/schools/${ids.school}/features`).set(as('admin')).send({ disabled: ['FEES'] }).expect(403);
     const bad = await http().put(`/api/schools/${ids.school}/features`).set(as('owner')).send({ disabled: ['TELEPORT'] }).expect(400);
     expect(bad.body.message).toBe('Unknown feature');
+    // Not a list at all says so, rather than a size limit or "Unknown feature" (#132).
+    for (const body of [{ disabled: 'FEES' }, {}]) {
+      const notList = await http().put(`/api/schools/${ids.school}/features`).set(as('owner')).send(body).expect(400);
+      expect(notList.body.message).toBe('disabled must be a list of features');
+    }
     const res = await http()
       .put(`/api/schools/${ids.school}/features`)
       .set(as('owner'))

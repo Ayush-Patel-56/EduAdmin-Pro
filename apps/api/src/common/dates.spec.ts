@@ -49,3 +49,17 @@ describe('IST date-time helpers', () => {
     expect(istWeekStart(new Date('2026-10-11T18:40:00Z')).toISOString()).toBe('2026-10-11T18:30:00.000Z');
   });
 });
+
+describe('entry dates (#120)', () => {
+  it('back-dated entries are fine, but nothing before 2000 or more than 5 years ahead of today in India', async () => {
+    const { parseEntryDate } = await import('./dates.js');
+    const now = new Date('2026-12-14T06:00:00Z');
+    expect(parseEntryDate('2000-01-01', 'Date', now).toISOString().slice(0, 10)).toBe('2000-01-01');
+    expect(parseEntryDate('2031-12-14', 'Date', now).toISOString().slice(0, 10)).toBe('2031-12-14');
+    expect(() => parseEntryDate('1900-01-01', 'Date', now)).toThrow("Date can't be before 2000");
+    expect(() => parseEntryDate('1999-12-31', 'Target date', now)).toThrow("Target date can't be before 2000");
+    expect(() => parseEntryDate('2031-12-15', 'Next meeting date', now)).toThrow("Next meeting date can't be more than 5 years ahead");
+    expect(() => parseEntryDate('2026-02-30', 'Date', now)).toThrow('Date is invalid');
+  });
+});
+
