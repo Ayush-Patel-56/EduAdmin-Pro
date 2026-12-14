@@ -24,6 +24,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function View({ f, onEdit }: { f: FacultyDetail; onEdit: () => void }) {
+  const fromTimetable = f.timetableSubjects ?? []
   return (
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
@@ -32,7 +33,7 @@ function View({ f, onEdit }: { f: FacultyDetail; onEdit: () => void }) {
           <div>
             <p className="text-lg font-bold text-slate-900">{f.name}</p>
             <p className="flex items-center gap-2 text-xs text-slate-500">
-              {f.primarySubject ?? 'No subject yet'}
+              {f.primarySubject ?? fromTimetable[0] ?? 'No subject yet'}
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 uppercase">{FACULTY_STATUS_LABELS[f.status]}</span>
             </p>
           </div>
@@ -55,10 +56,25 @@ function View({ f, onEdit }: { f: FacultyDetail; onEdit: () => void }) {
       <div>
         <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Subjects Taught</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {f.subjects.length === 0 && <span className="text-xs text-slate-400 italic">None yet</span>}
+          {f.subjects.length === 0 && !fromTimetable.length && <span className="text-xs text-slate-400 italic">None yet</span>}
+          {f.subjects.length === 0 && fromTimetable.map((s) => (
+            <span key={s} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{s}</span>
+          ))}
           {f.subjects.map((s) => (
             <span key={s} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${s === f.primarySubject ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700'}`}>
               {s} {s === f.primarySubject && <Star className="size-3 fill-current" />}
+            </span>
+          ))}
+        </div>
+        {f.subjects.length === 0 && fromTimetable.length > 0 && <p className="mt-1.5 text-[11px] text-slate-400">From your timetable. Your school admin can set your profile subjects.</p>}
+      </div>
+      <div>
+        <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Batches</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {f.batches.length === 0 && <span className="text-xs text-slate-400 italic">None yet</span>}
+          {f.batches.map((b) => (
+            <span key={b.id} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+              {b.name} <span className="font-normal text-slate-500">· {b.program}</span>
             </span>
           ))}
         </div>

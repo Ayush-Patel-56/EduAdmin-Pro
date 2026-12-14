@@ -51,9 +51,9 @@ export const CATEGORY_LABELS: Record<FeedbackCategory, string> = {
   GENERAL: 'General',
 }
 export const DIRECTION_LABELS: Record<FeedbackDirection, string> = {
-  TEACHER_TO_MANAGEMENT: 'Teacher -> Management',
-  MANAGEMENT_TO_TEACHER: 'Management -> Teacher',
-  STUDENT_TO_TEACHER: 'Student -> Teacher',
+  TEACHER_TO_MANAGEMENT: 'Teacher → Management',
+  MANAGEMENT_TO_TEACHER: 'Management → Teacher',
+  STUDENT_TO_TEACHER: 'Student → Teacher',
 }
 export const STATUS_LABELS: Record<FeedbackStatus, string> = { SUBMITTED: 'Submitted', REVIEWED: 'Reviewed', ACTIONED: 'Actioned', DISMISSED: 'Dismissed' }
 export const STATUS_HINTS: Record<FeedbackStatus, string> = {

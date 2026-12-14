@@ -52,6 +52,8 @@ export type FacultyDetail = {
   programs: { id: string; name: string }[]
   batches: { id: string; name: string; program: string; role: BatchRole }[]
   counts: { materials: number; assignments: number; counseling: number }
+  /** Only on the teacher's own profile: the subjects of their slots and special classes. */
+  timetableSubjects?: string[]
 }
 
 export type PortalOverview = {

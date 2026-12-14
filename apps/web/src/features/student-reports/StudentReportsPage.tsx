@@ -220,7 +220,7 @@ function StudentPicker({ base, selected, onPick, disabled }: { base: string; sel
           value={open ? text : selected ? `${selected.student.fullName}${selected.student.rollNumber ? ` (${selected.student.rollNumber})` : ''}` : text}
           onFocus={() => setOpen(true)}
           onChange={(e) => { setText(e.target.value); setOpen(true) }}
-          placeholder="Search student by name, roll or admission number…"
+          placeholder="Search name, roll or admission no."
           disabled={disabled}
           autoComplete="off"
           role="combobox"

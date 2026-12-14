@@ -89,7 +89,7 @@ function SchoolPicker({ schools, value, onChange, locked }: { schools: SchoolLit
       </select>
       <p className="mt-1.5 flex items-center gap-1 text-[11px] text-indigo-700">
         <Lightbulb className="size-3 text-amber-500" />
-        {locked ? 'A saved record stays with its school.' : 'Admin can select from the schools connected to their account.'}
+        {locked ? 'A saved record stays with its school.' : 'Pick any school you manage that uses Recruitment.'}
       </p>
     </div>
   )

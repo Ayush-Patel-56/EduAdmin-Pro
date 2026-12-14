@@ -62,7 +62,7 @@ export function WorkspacePage() {
         <div>
           <p className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-slate-700 uppercase"><Sparkles className="size-4" /> Academic Workspace</p>
           <h1 className="mt-2 text-3xl font-black text-slate-900">Study Materials &amp; Assignments</h1>
-          <p className="mt-1 text-sm text-slate-500">Build and assign repository resources, assign tasks, and grade submissions in real-time.</p>
+          <p className="mt-1 text-sm text-slate-500">Share materials, set assignments and grade submissions.</p>
         </div>
         {tab === 'materials' && (
           <button type="button" disabled={!schoolId} onClick={() => setDialog({ kind: 'material' })} className="inline-flex h-11 items-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60">
