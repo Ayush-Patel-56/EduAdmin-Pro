@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { Dialog } from '@/components/ui/Dialog'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
 import { labelClass, textareaClass } from '@/components/ui/formStyles'
+import { formatClock } from '@/features/portal/format'
 import { fileSlug, pct, query, reportsBase, useInvalidateReports, useProgressList, useReportOptions, useRoster, type Grade, type ProgressCard, type ProgressOne, type ReportOptions, type Term } from './api'
 import { Empty, GradePill, Kpi, Pager, Spinner } from './ui'
 import { selectClass, toolButton } from './styles'
@@ -43,7 +44,7 @@ export function ProgressReports({ schoolId, school }: { schoolId?: string; schoo
 
   async function recalculate() {
     await list.refetch()
-    setRanked(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()))
+    setRanked(formatClock(new Date().toISOString()))
   }
 
   return (

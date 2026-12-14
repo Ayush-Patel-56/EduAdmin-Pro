@@ -8,11 +8,10 @@ import { FileField, type AttachedFile } from '@/components/ui/FileField'
 import { ErrorBanner } from '@/components/ui/form'
 import { FACULTY_STATUS_LABELS } from '@/features/academic/api'
 import { useMyProfile, type FacultyDetail } from '@/features/faculty/api'
-import { formatDay } from '@/features/portal/format'
+import { dash, formatDay } from '@/features/portal/format'
 import { StudentAvatar } from '@/features/students/StudentAvatar'
 import { field } from '@/features/admin/students/styles'
 
-const dash = (v: string | number | null | undefined) => (v === null || v === undefined || v === '' ? '—' : String(v))
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (

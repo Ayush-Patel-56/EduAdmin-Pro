@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle, Award, BarChart3, ClipboardCheck, Download, FileSpreadsheet, FileText, Info, LayoutGrid, Loader2, MessageSquareText, Search, Star, Target, TrendingUp, Upload, UserRound, X } from 'lucide-react'
 import { ErrorBanner } from '@/components/ui/form'
+import { dash } from '@/features/portal/format'
 import { Dialog } from '@/components/ui/Dialog'
 import { useDismiss } from '@/components/ui/useDismiss'
 import { assessmentsBase } from '@/features/assessments/api'
@@ -172,7 +173,7 @@ function ReportHeader({ r }: { r: StudentReport }) {
           <div className="min-w-0">
             <h2 className="truncate text-xl font-bold text-slate-900">{r.student.fullName}</h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              Roll No {r.student.rollNumber ?? '—'} · {r.student.batch?.name ?? 'No batch'}{r.student.program ? ` · ${r.student.program}` : ''}{r.student.classLevel ? ` · ${r.student.classLevel}` : ''}
+              Roll {dash(r.student.rollNumber)} · {r.student.batch?.name ?? 'No batch'}{r.student.program ? ` · ${r.student.program}` : ''}{r.student.classLevel ? ` · ${r.student.classLevel}` : ''}
             </p>
             {r.student.status !== 'ACTIVE' && <span className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-slate-600 uppercase">{r.student.status.toLowerCase()}</span>}
           </div>

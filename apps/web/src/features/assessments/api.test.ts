@@ -15,7 +15,6 @@ import {
   resultsCsvRows,
   testPayload,
   testProblem,
-  time12,
   weekDays,
   type PaperQuestion,
   type QuestionForm,
@@ -83,7 +82,6 @@ describe('test form', () => {
 
   it('week days, 12-hour times and durations (the same in every browser time zone)', () => {
     expect(weekDays('2026-10-26')).toEqual(['2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-01'])
-    expect([time12('00:05'), time12('10:00'), time12('12:30'), time12('23:59')]).toEqual(['12:05 AM', '10:00 AM', '12:30 PM', '11:59 PM'])
     expect([durationLabel(45), durationLabel(180), durationLabel(90)]).toEqual(['45 min', '3 h', '1 h 30 min'])
   })
 })

@@ -33,7 +33,7 @@ const DOT: Record<AttendanceStatus, string> = {
 }
 
 const classLabel = (c: Pick<DayClass, 'time' | 'subject' | 'title' | 'batch' | 'type'>) =>
-  `${c.time} • ${c.subject ?? c.title} • ${c.batch.name}${c.type ? ` (${SPECIAL_TYPE_LABELS[c.type]})` : ''}`
+  `${c.time} · ${c.subject ?? c.title} · ${c.batch.name}${c.type ? ` (${SPECIAL_TYPE_LABELS[c.type]})` : ''}`
 
 /** Attendance Marking (PRD 5.10): one of the teacher's classes on a date, every student of its batch. */
 export function AttendancePage() {
@@ -159,7 +159,7 @@ export function AttendancePage() {
           >
             {classes.isPending ? <option>Loading…</option> : classes.data?.length ? null : <option>No classes on this day</option>}
             {classes.data?.map((c) => (
-              <option key={c.key} value={c.key}>{classLabel(c)}{c.attendance ? ' ✓' : ''}</option>
+              <option key={c.key} value={c.key}>{classLabel(c)}{c.attendance ? ' · Submitted' : ''}</option>
             ))}
           </select>
         </div>
@@ -167,7 +167,7 @@ export function AttendancePage() {
           <Clock className="size-5 text-slate-500" />
           <div>
             <p className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Class Time</p>
-            <p className="text-sm font-semibold text-slate-900">{selected ? `${selected.time}${selected.room ? ` • ${selected.room}` : ''}` : '—'}</p>
+            <p className="text-sm font-semibold text-slate-900">{selected ? `${selected.time}${selected.room ? ` · ${selected.room}` : ''}` : '—'}</p>
           </div>
         </div>
       </section>

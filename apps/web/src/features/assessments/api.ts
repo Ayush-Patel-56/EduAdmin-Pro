@@ -1,6 +1,9 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 
+/** The shared 12 hour clock formatter ("2:05 PM"), under the name the tests pages use. */
+export { formatTime as time12 } from '@/features/portal/format'
+
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD'
 export type QuestionType = 'MCQ' | 'NUMERICAL' | 'INTEGER' | 'SUBJECTIVE'
 export type TestType = 'UNIT_TEST' | 'MOCK' | 'DPP'
@@ -379,11 +382,6 @@ export function weekDays(from: string): string[] {
 }
 
 /** "10:00" -> "10:00 AM" */
-export function time12(hhmm: string): string {
-  const [h, m] = hhmm.split(':').map(Number)
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
-}
-
 /** "180 min" or "3 h" or "1 h 30 min". */
 export function durationLabel(minutes: number): string {
   if (minutes < 60) return `${minutes} min`

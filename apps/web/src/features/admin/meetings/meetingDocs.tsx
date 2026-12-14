@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Download, Eye, X } from 'lucide-react'
 import { ErrorBanner } from '@/components/ui/form'
-import { dmy, PRIORITY_LABELS, PRIORITY_STYLE, STATUS_LABELS, STATUS_STYLE, TYPE_LABELS, type Meeting } from '@/features/meetings/api'
+import { dash, formatTime } from '@/features/portal/format'
+import { meetingDay, PRIORITY_LABELS, PRIORITY_STYLE, STATUS_LABELS, STATUS_STYLE, TYPE_LABELS, type Meeting } from '@/features/meetings/api'
 
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'meeting'
-const dash = (v: string | null | undefined) => v || '—'
 
 /** The line the agenda paper ends with. */
 const AGENDA_NOTE = 'All attendees are required to be present in the venue at the time of meeting without fail'
@@ -65,10 +65,10 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 function AgendaPaper({ meeting: m }: { meeting: Meeting }) {
   return (
     <>
-      <h1 className="text-center text-2xl font-bold">Agenda for the Meeting on {dmy(m.date)}</h1>
+      <h1 className="text-center text-2xl font-bold">Agenda for the Meeting on {meetingDay(m.date)}</h1>
       <hr className="mt-5 border-t-[3px] border-indigo-600" />
       <div className="mt-4 grid grid-cols-2 gap-x-10 gap-y-3">
-        <Fact label="Date Of Meeting">{dmy(m.date)}{m.time ? `, ${m.time}` : ''}</Fact>
+        <Fact label="Date Of Meeting">{meetingDay(m.date)}{m.time ? `, ${formatTime(m.time)}` : ''}</Fact>
         <Fact label="Attendees">{dash(m.attendees.join(', '))}</Fact>
         <Fact label="Nature Of Meeting">{TYPE_LABELS[m.type]}</Fact>
         <Fact label="Venue">{dash(m.venue)}</Fact>
@@ -92,14 +92,14 @@ function MinutesPaper({ meeting: m }: { meeting: Meeting }) {
     <>
       <h1 className="text-center text-2xl font-bold">Minutes of The Meeting</h1>
       <div className="mt-5 grid grid-cols-3 gap-x-6 gap-y-3">
-        <Fact label="Date Of Meeting">{dmy(m.date)}</Fact>
+        <Fact label="Date Of Meeting">{meetingDay(m.date)}</Fact>
         <Fact label="Nature Of Meeting">{TYPE_LABELS[m.type]}</Fact>
         <Fact label="Attendees">{dash(m.attendees.join(', '))}</Fact>
-        <Fact label="Time Of Meeting">{dash(m.time)}</Fact>
+        <Fact label="Time Of Meeting">{dash(m.time && formatTime(m.time))}</Fact>
         <Fact label="Venue Of Meeting">{dash(m.venue)}</Fact>
         <div />
         <Fact label="Minutes Prepared By">{dash(m.minutesPreparedBy)}</Fact>
-        <Fact label="Next Meeting Date">{dash(dmy(m.nextMeetingDate))}</Fact>
+        <Fact label="Next Meeting Date">{dash(meetingDay(m.nextMeetingDate))}</Fact>
       </div>
       <hr className="mt-5 border-t-[3px] border-indigo-600" />
       {m.agendaItems.length === 0 ? (
@@ -121,7 +121,7 @@ function MinutesPaper({ meeting: m }: { meeting: Meeting }) {
             <Fact label="Action to be taken"><span className="whitespace-pre-line">{dash(a.action)}</span></Fact>
             <div className="grid grid-cols-2 gap-3">
               <Fact label="Person Responsible">{dash(a.responsible)}</Fact>
-              <Fact label="Target Date">{dash(dmy(a.targetDate))}</Fact>
+              <Fact label="Target Date">{dash(meetingDay(a.targetDate))}</Fact>
               <Fact label="To be Communicated to">{dash(a.communicatedTo)}</Fact>
               <Fact label="To be Communicated by">{dash(a.communicatedBy)}</Fact>
             </div>
@@ -187,10 +187,10 @@ async function agendaPdf(m: Meeting) {
   const center = doc.internal.pageSize.getWidth() / 2
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(18)
-  doc.text(`Agenda for the Meeting on ${dmy(m.date)}`, center, 70, { align: 'center' })
+  doc.text(`Agenda for the Meeting on ${meetingDay(m.date)}`, center, 70, { align: 'center' })
   let y = rule(doc, 86, true)
   y = facts(doc, [
-    ['Date Of Meeting', `${dmy(m.date)}${m.time ? `, ${m.time}` : ''}`],
+    ['Date Of Meeting', `${meetingDay(m.date)}${m.time ? `, ${formatTime(m.time)}` : ''}`],
     ['Attendees', dash(m.attendees.join(', '))],
     ['Nature Of Meeting', TYPE_LABELS[m.type]],
     ['Venue', dash(m.venue)],
@@ -211,14 +211,14 @@ async function minutesPdf(m: Meeting) {
   doc.setFontSize(18)
   doc.text('Minutes of The Meeting', doc.internal.pageSize.getWidth() / 2, 70, { align: 'center' })
   let y = facts(doc, [
-    ['Date Of Meeting', dmy(m.date)!],
+    ['Date Of Meeting', meetingDay(m.date)!],
     ['Nature Of Meeting', TYPE_LABELS[m.type]],
     ['Attendees', dash(m.attendees.join(', '))],
-    ['Time Of Meeting', dash(m.time)],
+    ['Time Of Meeting', dash(m.time && formatTime(m.time))],
     ['Venue Of Meeting', dash(m.venue)],
     ['', ''],
     ['Minutes Prepared By', dash(m.minutesPreparedBy)],
-    ['Next Meeting Date', dash(dmy(m.nextMeetingDate))],
+    ['Next Meeting Date', dash(meetingDay(m.nextMeetingDate))],
   ], 96, 3)
   y = rule(doc, y, true)
   if (m.agendaItems.length === 0) write(doc, 'No agenda items recorded.', y, { size: 9, color: [148, 163, 184] })
@@ -229,7 +229,7 @@ async function minutesPdf(m: Meeting) {
     y = facts(doc, [['Action to be taken', dash(a.action)]], y, 1)
     y = facts(doc, [
       ['Person Responsible', dash(a.responsible)],
-      ['Target Date', dash(dmy(a.targetDate))],
+      ['Target Date', dash(meetingDay(a.targetDate))],
       ['To be Communicated to', dash(a.communicatedTo)],
       ['To be Communicated by', dash(a.communicatedBy)],
     ], y, 2)

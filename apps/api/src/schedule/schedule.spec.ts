@@ -145,7 +145,7 @@ describe('ScheduleService: special classes', () => {
       /^This batch start(s|ed) on 19 Oct 2026; pick a day from then$/,
     );
     prisma.batch.findFirst.mockResolvedValue({ name: 'Batch 1A', startDate: new Date('2026-04-01T00:00:00Z'), endDate: new Date('2026-09-30T00:00:00Z') });
-    await expect(service.createSpecialClass('school-1', 'u', special({ date: '2026-10-14' }))).rejects.toThrow('This batch ended on 30 Sept 2026; pick a day up to then');
+    await expect(service.createSpecialClass('school-1', 'u', special({ date: '2026-10-14' }))).rejects.toThrow('This batch ended on 30 Sep 2026; pick a day up to then');
     expect(prisma.specialClass.create).not.toHaveBeenCalled();
   });
 

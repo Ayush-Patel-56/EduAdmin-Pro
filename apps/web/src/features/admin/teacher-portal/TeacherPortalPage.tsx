@@ -22,7 +22,7 @@ import { FloatingMenu } from '@/components/ui/FloatingMenu'
 import { FACULTY_STATUS_LABELS, type Faculty, type FacultyStatus } from '@/features/academic/api'
 import { COUNSELING_STATUS_LABELS, COUNSELING_TYPE_LABELS, type CounselingStatus, type CounselingType } from '@/features/counseling/api'
 import { useDirectory, useInvalidateFaculty, usePortalOverview, type DirectoryRow, type FacultyDetail } from '@/features/faculty/api'
-import { formatDate, formatDay } from '@/features/portal/format'
+import { dash, formatDate, formatDay } from '@/features/portal/format'
 import { StudentAvatar } from '@/features/students/StudentAvatar'
 import { MATERIAL_TYPE_LABELS, type MaterialType } from '@/features/workspace/api'
 import { ImportFacultyDialog } from '../planning/FacultyTab'
@@ -199,7 +199,7 @@ export function TeacherPortalPage() {
                       </td>
                       <td className="px-3 py-3.5 text-slate-700">{f.joiningDate ? formatDay(f.joiningDate) : '—'}</td>
                       <td className="px-3 py-3.5 text-center"><span className="inline-flex size-8 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">{f.batchCount}</span></td>
-                      <td className="px-3 py-3.5 text-slate-700">{f.phone ?? 'N/A'}</td>
+                      <td className="px-3 py-3.5 text-slate-700">{dash(f.phone)}</td>
                       <td className="px-3 py-3.5">
                         <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ${STATUS_BADGE[f.status]}`}>{FACULTY_STATUS_LABELS[f.status]}</span>
                       </td>

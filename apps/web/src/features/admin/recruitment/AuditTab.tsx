@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Eye, Loader2, Shield } from 'lucide-react'
 import { Dialog } from '@/components/ui/Dialog'
 import { ErrorBanner } from '@/components/ui/form'
+import { formatClock, formatDateTime, formatLongDate } from '@/features/portal/format'
 import { useAuditLog, type AuditEvent } from './api'
 import { EmptyRow, Pill } from './shared'
 
@@ -70,7 +71,7 @@ export function AuditTab() {
                   <p className="truncate text-slate-400" title={e.userAgent ?? ''}>{e.userAgent ?? 'System action'}</p>
                 </td>
                 <td className="px-4 py-3 text-xs whitespace-nowrap text-slate-700">
-                  {new Date(e.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' })}
+                  {formatDateTime(e.createdAt)}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <button type="button" onClick={() => setViewing(e)} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">
@@ -101,7 +102,7 @@ function AuditDetails({ event, onClose }: { event: AuditEvent; onClose: () => vo
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
           <dt className="text-slate-500">Record ID</dt><dd className="font-mono break-all text-slate-800">{event.recordId}</dd>
           <dt className="text-slate-500">Author</dt><dd className="text-slate-800">{event.actorName}</dd>
-          <dt className="text-slate-500">When</dt><dd className="text-slate-800">{new Date(event.createdAt).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'medium' })}</dd>
+          <dt className="text-slate-500">When</dt><dd className="text-slate-800">{formatLongDate(new Date(event.createdAt))}, {formatClock(event.createdAt)}</dd>
           <dt className="text-slate-500">IP address</dt><dd className="font-mono text-slate-800">{event.ip ?? '—'}</dd>
           <dt className="text-slate-500">User agent</dt><dd className="break-all text-slate-800">{event.userAgent ?? 'System action'}</dd>
         </dl>

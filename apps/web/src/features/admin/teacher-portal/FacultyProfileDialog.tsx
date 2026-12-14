@@ -14,11 +14,10 @@ import {
   type Designation,
   type FacultyDetail,
 } from '@/features/faculty/api'
-import { formatDay } from '@/features/portal/format'
+import { dash, formatDay } from '@/features/portal/format'
 import { StudentAvatar } from '@/features/students/StudentAvatar'
 import { downloadCv } from './cv'
 
-const dash = (v: string | number | null | undefined) => (v === null || v === undefined || v === '' ? '—' : String(v))
 const STATUS_STYLE = {
   ACTIVE: 'bg-emerald-50 text-emerald-700',
   ON_LEAVE: 'bg-amber-50 text-amber-700',

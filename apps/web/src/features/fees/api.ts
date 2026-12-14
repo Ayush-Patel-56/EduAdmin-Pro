@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { formatMonthYear } from '@/features/portal/format'
 
 export type FeeCategory = 'REGISTRATION' | 'MONTHLY_TUITION' | 'EXAM' | 'MATERIAL' | 'OTHER'
 export type FeeFrequency = 'ONE_TIME' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY'
@@ -186,8 +187,7 @@ export function periodLabel(period: string, frequency: FeeFrequency) {
     case 'ONE_TIME':
       return 'One-time'
     case 'MONTHLY': {
-      const [y, m] = period.split('-').map(Number)
-      return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+      return formatMonthYear(`${period}-01`)
     }
     case 'QUARTERLY': {
       const [y, q] = period.split('-')

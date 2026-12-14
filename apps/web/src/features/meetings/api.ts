@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { formatDay } from '@/features/portal/format'
 
 export type MeetingType = 'GENERAL' | 'MANAGEMENT' | 'PARENT_TEACHER' | 'STAFF' | 'DISCIPLINARY'
 export type AgendaPriority = 'LOW' | 'MEDIUM' | 'HIGH'
@@ -78,5 +79,5 @@ export function useInvalidateMeetings(schoolId: string) {
   return () => client.invalidateQueries({ queryKey: [schoolId, 'meetings'] })
 }
 
-/** "2026-10-17" -> "17/10/2026", as meeting papers are written. */
-export const dmy = (iso: string | null) => (iso ? iso.split('-').reverse().join('/') : null)
+/** "2026-10-17" as "17 Oct 2026", like every other date in the app; null stays null. */
+export const meetingDay = (iso: string | null) => (iso ? formatDay(iso) : null)

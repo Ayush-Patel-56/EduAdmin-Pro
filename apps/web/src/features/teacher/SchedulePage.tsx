@@ -76,7 +76,7 @@ export function SchedulePage() {
                 <span className="w-44 text-slate-700">{s.time}</span>
                 <span className="min-w-40 flex-1">
                   <span className="font-semibold text-slate-900">{s.subject}</span>
-                  <span className="block text-xs text-slate-500">{[s.batch.name, s.program.name, s.room].filter(Boolean).join(' • ')}</span>
+                  <span className="block text-xs text-slate-500">{[s.batch.name, s.program.name, s.room].filter(Boolean).join(' · ')}</span>
                 </span>
                 <span className="text-xs text-slate-500">
                   {formatDay(s.effectiveFrom)} – {s.effectiveTo ? formatDay(s.effectiveTo) : 'ongoing'}
@@ -121,7 +121,7 @@ export function SchedulePage() {
                 <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${SPECIAL_TYPE_STYLE[c.type]}`}>{SPECIAL_TYPE_LABELS[c.type]}</span>
                 <span className="min-w-40 flex-1">
                   <span className="font-semibold text-slate-900">{c.title}</span>
-                  <span className="block text-xs text-slate-500">{[c.batch.name, c.subject, c.room].filter(Boolean).join(' • ')}</span>
+                  <span className="block text-xs text-slate-500">{[c.batch.name, c.subject, c.room].filter(Boolean).join(' · ')}</span>
                   {c.notes && <span className="block text-xs text-slate-400">{c.notes}</span>}
                 </span>
                 {c.mine ? (

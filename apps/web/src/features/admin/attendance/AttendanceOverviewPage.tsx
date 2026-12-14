@@ -205,7 +205,7 @@ function Attention({ overview: o }: { overview: Overview }) {
             <li key={b.id} className="flex items-center justify-between rounded-xl border border-slate-200 p-4">
               <div>
                 <p className="text-sm font-bold text-slate-900">{b.name}</p>
-                <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{b.program}{b.declining ? ' • declining' : ''}</p>
+                <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{b.program}{b.declining ? ' · declining' : ''}</p>
               </div>
               <span className={`text-sm font-bold ${b.rate !== null && b.rate < 75 ? 'text-red-600' : 'text-slate-900'}`}>{b.rate === null ? '—' : `${b.rate}%`}</span>
             </li>

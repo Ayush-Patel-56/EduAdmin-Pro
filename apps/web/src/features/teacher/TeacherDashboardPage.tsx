@@ -50,7 +50,7 @@ export function TeacherDashboardPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Welcome back, {firstName(me)}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            {formatLongDate(today)} • You have {stats.todayClasses} class{stats.todayClasses === 1 ? '' : 'es'} today
+            {formatLongDate(today)} · You have {stats.todayClasses} class{stats.todayClasses === 1 ? '' : 'es'} today
           </p>
         </div>
         {on('DAILY_REPORTS') && (
@@ -239,7 +239,7 @@ function TodaySchedule({ rows, attendance }: { rows: TeacherDashboard['todaySche
               )}
             </p>
             <p className="mt-1 text-base font-bold text-slate-900">{r.className}</p>
-            <p className="mt-1 text-xs text-slate-500">{[r.batch, r.subject !== r.className ? r.subject : null, r.room].filter(Boolean).join(' • ')}</p>
+            <p className="mt-1 text-xs text-slate-500">{[r.batch, r.subject !== r.className ? r.subject : null, r.room].filter(Boolean).join(' · ')}</p>
           </div>
           {attendance && (
             <Link

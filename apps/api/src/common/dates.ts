@@ -35,6 +35,19 @@ export function formatIst(date: Date): string {
   return `${ist.toISOString().slice(0, 16).replace('T', ' ')} IST`;
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** A calendar date (UTC midnight, as @db.Date columns load) as "1 Oct 2026", the way the web app writes days. */
+export function formatDayLabel(date: Date): string {
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()].slice(0, 3)} ${date.getUTCFullYear()}`;
+}
+
+/** A calendar date as "Thursday, 1 October 2026", for email headings. */
+export function formatLongDayLabel(date: Date): string {
+  return `${WEEKDAYS[date.getUTCDay()]}, ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
 /** A @db.Date column back to YYYY-MM-DD. */
 export function toIsoDate(date: Date | null): string | null {
   return date ? date.toISOString().slice(0, 10) : null;

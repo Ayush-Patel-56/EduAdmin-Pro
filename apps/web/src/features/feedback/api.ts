@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { todayIst } from '@/lib/dates'
+import { formatDay } from '@/features/portal/format'
 import type { ImportPreview } from '@/features/academic/api'
 
 export type FeedbackDirection = 'TEACHER_TO_MANAGEMENT' | 'MANAGEMENT_TO_TEACHER' | 'STUDENT_TO_TEACHER'
@@ -159,7 +160,7 @@ export function dayLabel(isoDate: string, today = todayIst()): string {
   const yesterday = new Date(`${today}T00:00:00Z`)
   yesterday.setUTCDate(yesterday.getUTCDate() - 1)
   if (isoDate === yesterday.toISOString().slice(0, 10)) return 'Yesterday'
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${isoDate}T00:00:00Z`))
+  return formatDay(isoDate)
 }
 
 /** Rows per request when importing a sheet: well under the API's body limit even with 2000-character comments. */
