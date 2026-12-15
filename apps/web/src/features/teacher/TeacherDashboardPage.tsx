@@ -58,7 +58,7 @@ export function TeacherDashboardPage() {
             to="/teacher/daily-report"
             className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-hover"
           >
-            <Plus className="size-4" /> Add Class Note
+            <Plus className="size-4" /> New Daily Report
           </Link>
         )}
       </div>

@@ -346,7 +346,25 @@ export class FacultyProfileService {
 
   /** The teacher's own profile form: only the profile's photo (their account picture is set elsewhere). */
   async own(schoolId: string, facultyId: string) {
-    return this.toDetail(schoolId, await this.detail(schoolId, facultyId), { orAccountPicture: false });
+    const [row, timetableSubjects] = await Promise.all([this.detail(schoolId, facultyId), this.timetableSubjects(schoolId, facultyId)]);
+    return { ...(await this.toDetail(schoolId, row, { orAccountPicture: false })), timetableSubjects };
+  }
+
+  /** The subjects of a teacher's weekly slots and special classes, for My Profile when no profile subjects are set. */
+  private async timetableSubjects(schoolId: string, facultyId: string): Promise<string[]> {
+    const [slots, specials] = await Promise.all([
+      this.prisma.scheduleSlot.findMany({ where: { schoolId, facultyId }, select: { subject: true }, distinct: ['subject'] }),
+      this.prisma.specialClass.findMany({ where: { schoolId, facultyId, subject: { not: null } }, select: { subject: true }, distinct: ['subject'] }),
+    ]);
+    const seen = new Set<string>();
+    const subjects: string[] = [];
+    // Weekly slots first, so their spelling wins over a special class's.
+    for (const s of [...slots, ...specials].map((r) => r.subject?.trim())) {
+      if (!s || seen.has(s.toLowerCase())) continue;
+      seen.add(s.toLowerCase());
+      subjects.push(s);
+    }
+    return subjects.sort((a, b) => a.localeCompare(b));
   }
 
   async updateOwn(schoolId: string, userId: string, facultyId: string, dto: OwnProfileDto) {

@@ -5,7 +5,7 @@ import { api } from '@/lib/api'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
 import { formatDay } from '@/features/portal/format'
 import { durationLabel, PHASE_LABELS, TEST_TYPE_LABELS, time12, useInvalidateAssessments, useTests, type Options, type Test, type TestFilters } from './api'
-import { sidebarScope, testsQuery } from './sidebarScope'
+import { sidebarScope, testsQuery, testsSubtitle } from './sidebarScope'
 import { TestDialog } from './TestDialog'
 import { Card, Empty, FilterSelect, iconBtn, Pager, PhaseBadge, Spinner, tdClass, TestTypeBadge, thClass } from './ui'
 
@@ -55,7 +55,7 @@ export function TestsTable({ base, options, variant, facultyId, sidebar, onOpen 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900">{admin ? 'All Tests' : 'Tests'}</h2>
-            <p className="mt-0.5 text-xs text-slate-500">{admin ? 'Every test scheduled in the school.' : 'Tests of your batches. Open one to build its paper or enter results.'}</p>
+            <p className="mt-0.5 text-xs text-slate-500">{testsSubtitle(admin, scope, options, !!(filters.q || filters.author || filters.type || filters.status))}</p>
           </div>
           {options.active && (
             <button type="button" onClick={() => setCreating(true)} className="inline-flex h-9 shrink-0 items-center gap-2 self-start rounded-lg bg-ink px-3.5 text-sm font-semibold text-white hover:bg-ink-hover">
