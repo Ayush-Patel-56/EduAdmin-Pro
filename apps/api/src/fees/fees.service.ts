@@ -8,7 +8,7 @@ import { istMonthStart, istToday, parseDate, toIsoDate } from '../common/dates.j
 import { uniqueViolation } from '../common/unique-violation.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { dueDateIn, net, outstanding, periodOf, rupees, statusOf, toPaise } from './fee-rules.js';
+import { academicYearOf, dueDateIn, net, outstanding, periodOf, rupees, statusOf, toPaise } from './fee-rules.js';
 import type {
   AddPaymentDto,
   AdjustDueDto,
@@ -194,6 +194,10 @@ export class FeesService {
         throw new BadRequestException('Only mandatory fees are assessed for every student. Record an optional fee per student.');
       }
       const dueDate = dueDateIn(dto.month, structure.dueDay);
+      // A fee belongs to one academic year, so its dues can only fall inside it.
+      if (academicYearOf(dueDate, school.academicYearStartMonth) !== structure.academicYear) {
+        throw new BadRequestException(`Pick a month in the ${structure.academicYear} academic year of this fee.`);
+      }
       const period = periodOf(structure.frequency, dueDate, school.academicYearStartMonth);
       const students = await tx.student.findMany({
         where: {

@@ -102,7 +102,7 @@ export class StudentsService {
             data: { schoolId, ...data, createdById: userId },
             select: { id: true },
           });
-          await moveEnrollment(tx, schoolId, student.id, { batchId: null, rollNumber: null }, data);
+          await moveEnrollment(tx, schoolId, student.id, { batchId: null, rollNumber: null }, data, { admissionDate: data.admissionDate });
           return student.id;
         }),
       studentClash(dto),
@@ -640,9 +640,21 @@ export function filtersWhere(query: StudentListQuery, { teacher = false } = {}):
 }
 
 /**
+ * The day a new student's first enrollment starts: their admission date when
+ * one is given, but never before the batch started and never after today.
+ * Without an admission date it is today.
+ */
+export function firstEnrolledOn(admissionDate: Date | null | undefined, batchStart: Date | null | undefined, today: Date) {
+  let day = admissionDate ?? today;
+  if (batchStart && day < batchStart) day = batchStart;
+  return day > today ? today : day;
+}
+
+/**
  * Keeps the batch history in step with the student's current batch: moving
  * closes the open enrollment and opens a new one; a new roll number in the
- * same batch updates the open one.
+ * same batch updates the open one. A move happens today; a new student's first
+ * enrollment (`created`) starts on their admission date (see firstEnrolledOn).
  */
 export async function moveEnrollment(
   tx: Tx,
@@ -650,6 +662,7 @@ export async function moveEnrollment(
   studentId: string,
   before: { batchId: string | null; rollNumber: string | null },
   after: { batchId: string | null; rollNumber: string | null },
+  created?: { admissionDate: Date | null },
 ) {
   const today = istToday();
   if (before.batchId === after.batchId) {
@@ -668,7 +681,7 @@ export async function moveEnrollment(
   if (after.batchId) {
     const batch = await tx.batch.findUniqueOrThrow({
       where: { id: after.batchId },
-      select: { name: true, program: { select: { name: true } } },
+      select: { name: true, startDate: true, program: { select: { name: true } } },
     });
     await tx.studentEnrollment.create({
       data: {
@@ -678,7 +691,7 @@ export async function moveEnrollment(
         batchName: batch.name,
         programName: batch.program.name,
         rollNumber: after.rollNumber,
-        enrolledOn: today,
+        enrolledOn: created ? firstEnrolledOn(created.admissionDate, batch.startDate, today) : today,
       },
     });
   }

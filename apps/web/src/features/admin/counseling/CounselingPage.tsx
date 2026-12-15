@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { CalendarDays, CalendarX2, ChevronDown, ChevronLeft, ChevronRight, Filter, Flag, HeartHandshake, Loader2, Pencil, Plus, RefreshCw, Search, Trash2, TriangleAlert } from 'lucide-react'
+import { CalendarDays, CalendarX2, ChevronDown, Clock, ChevronLeft, ChevronRight, Filter, Flag, HeartHandshake, Loader2, Pencil, Plus, RefreshCw, Search, Trash2, TriangleAlert } from 'lucide-react'
 import { api } from '@/lib/api'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
 import {
   COUNSELING_STATUS_LABELS,
   COUNSELING_TYPE_LABELS,
   formatTime,
+  OVERDUE_STYLE,
   STATUS_STYLE,
   useCounselors,
   useInvalidateCounseling,
@@ -91,9 +92,10 @@ export function CounselingPage() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <Kpi label="Sessions This Week" value={k?.sessionsThisWeek} note={k ? weekChange(k.sessionsThisWeek, k.sessionsLastWeek) : ''} noteClass="text-emerald-600" icon={HeartHandshake} iconClass="bg-emerald-50 text-emerald-600" />
         <Kpi label="Upcoming Sessions" value={k?.upcoming} note="Scheduled ahead" noteClass="text-slate-500" icon={CalendarDays} iconClass="bg-blue-50 text-blue-600" />
+        <Kpi label="Overdue Sessions" value={k?.overdue} note="Past their time, still Scheduled" noteClass="text-orange-600" icon={Clock} iconClass="bg-orange-50 text-orange-600" />
         <Kpi label="No-Shows This Month" value={k?.noShowsThisMonth} note="Requires follow-up" noteClass="text-red-600" icon={CalendarX2} iconClass="bg-red-50 text-red-600" />
         <Kpi label="Students Flagged" value={k?.studentsFlagged} note="Need attention" noteClass="text-amber-600" icon={TriangleAlert} iconClass="bg-amber-50 text-amber-600" />
       </div>
@@ -161,6 +163,7 @@ export function CounselingPage() {
                       >
                         {(Object.keys(COUNSELING_STATUS_LABELS) as CounselingStatus[]).map((st) => <option key={st} value={st}>{COUNSELING_STATUS_LABELS[st]}</option>)}
                       </select>
+                      {s.overdue && <span className={`ml-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${OVERDUE_STYLE}`}>Overdue</span>}
                     </td>
                     <td className="px-6 py-3.5">
                       <div className="flex justify-end gap-1">

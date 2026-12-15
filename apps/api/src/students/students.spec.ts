@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { AccessService, TeacherScope } from '../academic/access.service.js';
+import { istToday } from '../common/dates.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { FilesService } from '../storage/files.service.js';
@@ -15,6 +16,7 @@ import {
 import type { StudentDto } from './students.dto.js';
 import {
   StudentsService,
+  firstEnrolledOn,
   maskAadhaar,
   moveEnrollment,
   studentClash,
@@ -375,6 +377,25 @@ describe('student helpers', () => {
     await moveEnrollment(tx as never, 's', 'st', { batchId: 'b1', rollNumber: '1' }, { batchId: null, rollNumber: '1' });
     expect(tx.studentEnrollment.updateMany).toHaveBeenCalledTimes(1);
     expect(tx.studentEnrollment.create).not.toHaveBeenCalled();
+  });
+
+  it("a new student's first enrollment starts on the admission date, within the batch and not after today; a move starts today", async () => {
+    const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
+    const today = day('2026-12-14');
+    expect(firstEnrolledOn(day('2026-04-02'), day('2026-04-01'), today)).toEqual(day('2026-04-02'));
+    expect(firstEnrolledOn(day('2026-03-15'), day('2026-04-01'), today)).toEqual(day('2026-04-01'));
+    expect(firstEnrolledOn(day('2027-01-10'), day('2026-04-01'), today)).toEqual(today);
+    expect(firstEnrolledOn(null, day('2026-04-01'), today)).toEqual(today);
+
+    const tx = {
+      studentEnrollment: { updateMany: vi.fn(), create: vi.fn() },
+      batch: { findUniqueOrThrow: vi.fn().mockResolvedValue({ name: 'Batch 2', startDate: day('2026-04-01'), program: { name: 'NEET' } }) },
+    };
+    await moveEnrollment(tx as never, 's', 'st', { batchId: null, rollNumber: null }, { batchId: 'b2', rollNumber: '4' }, { admissionDate: day('2026-04-02') });
+    expect(tx.studentEnrollment.create.mock.calls[0][0].data.enrolledOn).toEqual(day('2026-04-02'));
+    vi.clearAllMocks();
+    await moveEnrollment(tx as never, 's', 'st', { batchId: 'b1', rollNumber: '1' }, { batchId: 'b2', rollNumber: '4' });
+    expect(tx.studentEnrollment.create.mock.calls[0][0].data.enrolledOn).toEqual(istToday());
   });
 });
 

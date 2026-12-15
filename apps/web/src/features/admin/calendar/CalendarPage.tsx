@@ -112,7 +112,7 @@ function ClassSchedules() {
                 <td className="px-5 py-3">{s.batch.name}<span className="block text-xs text-slate-400">{s.program.name}</span></td>
                 <td className="px-5 py-3">{s.faculty.name}{s.faculty.email && <span className="block text-xs text-slate-400">{s.faculty.email}</span>}</td>
                 <td className="px-5 py-3">{s.room ?? '—'}</td>
-                <td className="px-5 py-3 text-xs whitespace-nowrap">{formatDay(s.effectiveFrom)} – {s.effectiveTo ? formatDay(s.effectiveTo) : 'ongoing'}</td>
+                <td className="px-5 py-3 text-xs whitespace-nowrap">{formatDay(s.runsFrom)} to {s.runsTo ? formatDay(s.runsTo) : 'ongoing'}</td>
                 <td className="px-5 py-3">
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${s.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{s.active ? 'Active' : 'Inactive'}</span>
                 </td>

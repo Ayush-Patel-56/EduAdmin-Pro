@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Ban, Plus, Receipt } from 'lucide-react'
 import { api } from '@/lib/api'
 import { todayIst } from '@/lib/dates'
+import { clampMonth, monthRange } from './months'
 import { Dialog } from '@/components/ui/Dialog'
 import { ErrorBanner } from '@/components/ui/form'
 import type { Structure } from '@/features/academic/api'
@@ -179,8 +180,9 @@ export function StructureDialog({ schoolId, structure, academic, yearStartMonth,
 }
 
 /** Assess Dues: charge a mandatory fee to every active student it applies to, for one billing month. */
-export function AssessDialog({ schoolId, structure, onSaved, onClose }: { schoolId: string; structure: FeeStructure; onSaved: () => Promise<unknown>; onClose: () => void }) {
-  const [month, setMonth] = useState(todayIst().slice(0, 7))
+export function AssessDialog({ schoolId, structure, yearStartMonth, onSaved, onClose }: { schoolId: string; structure: FeeStructure; yearStartMonth: number; onSaved: () => Promise<unknown>; onClose: () => void }) {
+  const range = monthRange(structure.academicYear, yearStartMonth)
+  const [month, setMonth] = useState(() => clampMonth(todayIst().slice(0, 7), range))
   const [result, setResult] = useState<{ created: number; alreadyAssessed: number; dueDate: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -188,6 +190,7 @@ export function AssessDialog({ schoolId, structure, onSaved, onClose }: { school
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!month) return setError('Pick the billing month')
+    if (range && (month < range.min || month > range.max)) return setError(`Pick a month in the ${structure.academicYear} academic year of this fee.`)
     setBusy(true)
     setError(null)
     try {
@@ -208,7 +211,7 @@ export function AssessDialog({ schoolId, structure, onSaved, onClose }: { school
           <p className="text-sm text-slate-600">
             Every active student in {scope} gets a due for this fee, due on day {structure.dueDay} of the month. Students who already have it for that period are left as they are.
           </p>
-          <F id="as-month" text="Billing Month *"><input id="as-month" type="month" value={month} onChange={(e) => { setMonth(e.target.value); setResult(null) }} className={field} /></F>
+          <F id="as-month" text="Billing Month *"><input id="as-month" type="month" value={month} min={range?.min} max={range?.max} onChange={(e) => { setMonth(e.target.value); setResult(null) }} className={field} /></F>
           {result && (
             <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
               {result.created} due{result.created === 1 ? '' : 's'} created (due {formatDay(result.dueDate)}){result.alreadyAssessed ? `; ${result.alreadyAssessed} student${result.alreadyAssessed === 1 ? '' : 's'} already had it` : ''}.

@@ -40,7 +40,8 @@ export type TeacherDashboard = {
     batch: string
     room: string | null
   }[]
-  adminFeedback: { id: string; message: string; createdAt: string }[]
+  /** `date` is the day it was given (YYYY-MM-DD). */
+  adminFeedback: { id: string; message: string; date: string; createdAt: string }[]
 }
 
 export const teacherDashboardQueryKey = ['teacher-dashboard'] as const

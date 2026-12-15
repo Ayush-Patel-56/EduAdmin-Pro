@@ -17,6 +17,9 @@ export const COUNSELING_STATUS_LABELS: Record<CounselingStatus, string> = {
   NO_SHOW: 'No-Show',
   CANCELLED: 'Cancelled',
 }
+/** The badge for a session still Scheduled after its time. */
+export const OVERDUE_STYLE = 'bg-orange-50 text-orange-700'
+
 export const STATUS_STYLE: Record<CounselingStatus, string> = {
   SCHEDULED: 'bg-blue-50 text-blue-700',
   COMPLETED: 'bg-emerald-50 text-emerald-700',
@@ -30,6 +33,8 @@ export type Session = {
   counselor: { key: string | null; name: string }
   type: CounselingType
   status: CounselingStatus
+  /** Still Scheduled after its time (worked out by the server; the stored status is unchanged). */
+  overdue: boolean
   scheduledAt: string
   date: string
   time: string
@@ -41,7 +46,7 @@ export type Session = {
 }
 
 export type Registry = {
-  kpis: { sessionsThisWeek: number; sessionsLastWeek: number; upcoming: number; noShowsThisMonth: number; studentsFlagged: number }
+  kpis: { sessionsThisWeek: number; sessionsLastWeek: number; upcoming: number; overdue: number; noShowsThisMonth: number; studentsFlagged: number }
   total: number
   page: number
   pageSize: number

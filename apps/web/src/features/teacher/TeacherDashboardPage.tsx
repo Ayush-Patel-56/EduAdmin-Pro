@@ -16,7 +16,7 @@ import {
 import { firstName } from '@/features/auth/types'
 import type { MouStatus } from '@/features/admin/useDashboard'
 import { AnnouncementList } from '@/features/portal/Announcements'
-import { formatDate, formatLongDate } from '@/features/portal/format'
+import { formatDay, formatLongDate } from '@/features/portal/format'
 import { SPECIAL_TYPE_LABELS } from '@/features/schedule/api'
 import { todayIst } from '@/lib/dates'
 import type { SchoolFeature } from '@/features/school-features/catalog'
@@ -131,7 +131,7 @@ export function TeacherDashboardPage() {
                 {dashboard.adminFeedback.map((f) => (
                   <li key={f.id} className="rounded-lg border border-slate-100 p-2.5 text-xs text-slate-700">
                     {f.message}
-                    <time className="mt-1 block text-[10px] text-slate-400">{formatDate(f.createdAt)}</time>
+                    <time dateTime={f.date} className="mt-1 block text-[10px] text-slate-400">{formatDay(f.date)}</time>
                   </li>
                 ))}
               </ul>

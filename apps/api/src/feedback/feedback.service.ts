@@ -62,9 +62,19 @@ export class FeedbackService {
     const view = query.view ?? 'pending';
     const scope: Prisma.FeedbackWhereInput = { schoolId, direction: query.direction ?? { in: STAFF_DIRECTIONS } };
     const counted: Prisma.FeedbackWhereInput = { ...scope, status: { not: 'DISMISSED' } };
+    // Management → Teacher entries are management's own messages, so there is nothing to
+    // review: they stay out of Pending (and its count), and their own tab lists them as
+    // sent (not dismissed) or withdrawn (dismissed). Dismiss still withdraws one from teachers.
+    const sentTab = query.direction === 'MANAGEMENT_TO_TEACHER';
+    const status: Prisma.FeedbackWhereInput['status'] = query.status
+      ? query.status
+      : sentTab
+        ? view === 'pending' ? { not: 'DISMISSED' } : 'DISMISSED'
+        : { in: [...(view === 'pending' ? PENDING : CLOSED)] };
     const where: Prisma.FeedbackWhereInput = {
       ...scope,
-      status: query.status ? query.status : { in: [...(view === 'pending' ? PENDING : CLOSED)] },
+      ...(!query.direction && view === 'pending' ? { direction: 'TEACHER_TO_MANAGEMENT' } : {}),
+      status,
       ...searchWhere(query.q),
     };
     const today = istToday();
@@ -75,7 +85,7 @@ export class FeedbackService {
       this.prisma.feedback.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: FEEDBACK_LIST_LIMIT }),
       this.prisma.feedback.count({ where: { ...scope, feedbackDate: { gte: monthStart } } }),
       this.prisma.feedback.groupBy({ by: ['rating'], where: counted, _count: { _all: true } }),
-      this.prisma.feedback.groupBy({ by: ['status'], where: scope, _count: { _all: true } }),
+      this.prisma.feedback.groupBy({ by: ['direction', 'status'], where: scope, _count: { _all: true } }),
       this.prisma.feedback.findMany({
         where: { ...counted, feedbackDate: { gte: keywordFrom } },
         select: { content: true, rating: true },
@@ -83,17 +93,23 @@ export class FeedbackService {
         take: 1000,
       }),
     ]);
-    const statusCount = (s: string) => byStatus.find((b) => b.status === s)?._count._all ?? 0;
+    const countOf = (match: (b: { direction?: string; status: string }) => boolean) =>
+      byStatus.filter(match).reduce((n, b) => n + b._count._all, 0);
+    const toReview = (b: { direction?: string }) => b.direction !== 'MANAGEMENT_TO_TEACHER';
+    const pending = countOf((b) => toReview(b) && (PENDING as readonly string[]).includes(b.status));
     const rated = ratings.reduce((n, r) => n + r._count._all, 0);
     const ratingSum = ratings.reduce((n, r) => n + r.rating * r._count._all, 0);
     return {
       kpis: {
         thisMonth,
         averageRating: rated ? Math.round((ratingSum / rated) * 10) / 10 : null,
-        pending: statusCount('SUBMITTED') + statusCount('REVIEWED'),
-        actioned: statusCount('ACTIONED'),
+        pending,
+        actioned: countOf((b) => b.status === 'ACTIONED'),
       },
-      counts: { pending: statusCount('SUBMITTED') + statusCount('REVIEWED'), closed: statusCount('ACTIONED') + statusCount('DISMISSED') },
+      // On the Management → Teacher tab: sent (still visible to teachers) and withdrawn.
+      counts: sentTab
+        ? { pending: countOf((b) => b.status !== 'DISMISSED'), closed: countOf((b) => b.status === 'DISMISSED') }
+        : { pending, closed: countOf((b) => (CLOSED as readonly string[]).includes(b.status)) },
       // 5 stars first, as the chart reads.
       ratingDistribution: [5, 4, 3, 2, 1].map((stars) => ({ stars, count: ratings.find((r) => r.rating === stars)?._count._all ?? 0 })),
       keywords: sentimentKeywords(recent),
