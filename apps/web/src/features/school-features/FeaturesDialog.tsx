@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Dialog } from '@/components/ui/Dialog'
 import { ErrorBanner } from '@/components/ui/form'
 import { btnPrimary, btnSecondary } from '@/components/ui/formStyles'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { ApiError } from '@/lib/api'
 import { saveSchoolFeatures } from './api'
 import { FEATURES, type SchoolFeature } from './catalog'
@@ -59,30 +60,32 @@ export function FeaturesDialog({ school, onClose }: Props) {
       <div className="px-6 py-5">
         {readOnly && <p className="mb-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">Only the school owner can change these.</p>}
         <p className="mb-2 text-xs text-slate-500">Always on: Dashboard, Academic Planning, Students, Teacher Portal, Calendar and Announcements.</p>
-        <ul className="max-h-[55vh] divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
-          {FEATURES.map((f) => {
-            const on = !off.has(f.key)
-            return (
-              <li key={f.key} className="flex items-center justify-between gap-4 px-4 py-3">
-                <span>
-                  <span className="block text-sm font-medium text-slate-900">{f.label}</span>
-                  <span className="block text-xs text-slate-500">{f.description}</span>
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
-                  aria-label={f.label}
-                  disabled={readOnly || saving}
-                  onClick={() => toggle(f.key, !on)}
-                  className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:cursor-not-allowed disabled:opacity-60 ${on ? 'bg-indigo-600' : 'bg-slate-300'}`}
-                >
-                  <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`} />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+        <ScrollFade axis="y" outerClassName="overflow-hidden rounded-xl border border-slate-200" className="max-h-[55vh]">
+          <ul className="divide-y divide-slate-100">
+            {FEATURES.map((f) => {
+              const on = !off.has(f.key)
+              return (
+                <li key={f.key} className="flex items-center justify-between gap-4 px-4 py-2.5">
+                  <span>
+                    <span className="block text-sm font-medium text-slate-900">{f.label}</span>
+                    <span className="block text-xs text-slate-500">{f.description}</span>
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={on}
+                    aria-label={f.label}
+                    disabled={readOnly || saving}
+                    onClick={() => toggle(f.key, !on)}
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:cursor-not-allowed disabled:opacity-60 ${on ? 'bg-indigo-600' : 'bg-slate-300'}`}
+                  >
+                    <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </ScrollFade>
         <ErrorBanner message={error ?? undefined} />
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className={btnSecondary}>

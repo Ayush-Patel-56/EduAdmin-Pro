@@ -4,6 +4,7 @@ import { AlertTriangle, Award, BarChart3, ClipboardCheck, Download, FileSpreadsh
 import { ErrorBanner } from '@/components/ui/form'
 import { Dialog } from '@/components/ui/Dialog'
 import { useDismiss } from '@/components/ui/useDismiss'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { assessmentsBase } from '@/features/assessments/api'
 import { pct, reportsBase, sourceNote, useReportOptions, useStudentReport, useStudentSearch, type StudentReport } from './api'
 import { ClassOverview } from './ClassOverview'
@@ -47,13 +48,13 @@ export function StudentReportsPage({ schoolId, school }: { schoolId?: string; sc
           <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Student Reports &amp; Analytics</h1>
           <p className="mt-1 text-sm text-slate-500">Unified 5-in-1 student progress reports and class analytics.</p>
         </div>
-        <div role="tablist" aria-label="Student reports view" className="inline-flex self-start rounded-lg bg-slate-100 p-1">
+        <ScrollFade role="tablist" aria-label="Student reports view" outerClassName="max-w-full self-start overflow-hidden rounded-lg" fade="from-slate-100" className="flex rounded-lg bg-slate-100 p-1">
           {([['hub', 'Student Reports Hub (5-in-1)', LayoutGrid], ['overview', 'Uploaded Reports Overview', FileSpreadsheet]] as const).map(([key, label, Icon]) => (
-            <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${view === key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+            <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${view === key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
               <Icon className="size-3.5" /> {label}
             </button>
           ))}
-        </div>
+        </ScrollFade>
       </div>
       <div className="mt-6">{view === 'hub' ? <Hub base={base} assessments={assessmentsBase(schoolId)} school={school} /> : <ClassOverview base={base} school={school} />}</div>
     </>

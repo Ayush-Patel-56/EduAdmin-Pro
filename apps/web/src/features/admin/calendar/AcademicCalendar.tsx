@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Loader2, Plus } from 'lucide-react'
 import { todayIst } from '@/lib/dates'
 import { Dialog } from '@/components/ui/Dialog'
 import { ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { ALL } from '@/features/academic/filters'
 import {
   addDays,
@@ -166,7 +167,7 @@ function MonthGrid({ from, month, today, list, onDay, onEvent, onMore }: { from:
   const days = Array.from({ length: 42 }, (_, i) => addDays(from, i))
   return (
     // Scrolls sideways on a narrow window instead of squeezing the columns.
-    <div className="mt-4 overflow-x-auto">
+    <ScrollFade outerClassName="mt-4">
       <div className="min-w-[560px]">
         <div className="grid grid-cols-7 border-b border-slate-100">
           {WEEKDAYS.map((d) => <div key={d} className="py-3 text-center text-xs font-bold tracking-wider text-slate-500 uppercase">{d}</div>)}
@@ -199,7 +200,7 @@ function MonthGrid({ from, month, today, list, onDay, onEvent, onMore }: { from:
           })}
         </div>
       </div>
-    </div>
+    </ScrollFade>
   )
 }
 

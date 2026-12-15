@@ -4,6 +4,7 @@ import { Award, CalendarDays, Check, CircleDot, Loader2, Save, Sparkles, Trash2 
 import { api } from '@/lib/api'
 import { todayIst } from '@/lib/dates'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { RATING_LABELS } from '@/features/student-reports/api'
 
 type Options = { today: string; active: boolean; levels: string[]; batches: { id: string; name: string; program: string }[] }
@@ -139,11 +140,11 @@ function Grid({ sheet, batchId }: { sheet: Sheet; batchId: string }) {
       {sheet.students.length === 0 ? (
         <div className="flex flex-col items-center px-6 py-14 text-center"><Award className="size-8 text-slate-300" /><p className="mt-3 text-sm font-semibold text-slate-600">No active students in this batch</p></div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[920px] text-left text-sm">
+        <ScrollFade>
+          <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="bg-slate-50 text-[10px] tracking-wider text-slate-500 uppercase">
               <tr>
-                <th className="px-4 py-2.5">Student</th>
+                <th className="min-w-44 px-4 py-2.5">Student</th>
                 {DIMENSIONS.map(([k, label]) => <th key={k} className="px-2 py-2.5">{label}</th>)}
                 <th className="px-2 py-2.5">Notes</th>
                 <th className="px-4 py-2.5">Status</th>
@@ -159,13 +160,13 @@ function Grid({ sheet, batchId }: { sheet: Sheet; batchId: string }) {
                     <td className="px-4 py-2.5"><p className="font-semibold text-slate-800">{s.student.fullName}</p><p className="text-[11px] text-slate-500">Roll {s.student.rollNumber ?? '—'}</p></td>
                     {DIMENSIONS.map(([k, label]) => (
                       <td key={k} className="px-2 py-2.5">
-                        <select aria-label={`${label} for ${s.student.fullName}`} value={d[k] ?? ''} onChange={(e) => set(s.student.id, { [k]: e.target.value ? Number(e.target.value) : null })} className={`h-9 w-full min-w-[128px] rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 focus:outline-none ${d[k] ? LEVEL_STYLE[d[k]! - 1] : 'text-slate-400'}`}>
+                        <select aria-label={`${label} for ${s.student.fullName}`} value={d[k] ?? ''} onChange={(e) => set(s.student.id, { [k]: e.target.value ? Number(e.target.value) : null })} className={`h-9 w-full min-w-[104px] rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 focus:outline-none ${d[k] ? LEVEL_STYLE[d[k]! - 1] : 'text-slate-400'}`}>
                           <option value="">Select</option>
                           {RATING_LABELS.map((l, i) => <option key={l} value={i + 1}>{l}</option>)}
                         </select>
                       </td>
                     ))}
-                    <td className="px-2 py-2.5"><input aria-label={`Notes for ${s.student.fullName}`} value={d.notes} maxLength={500} onChange={(e) => set(s.student.id, { notes: e.target.value })} placeholder="Optional" className="h-9 w-full min-w-[160px] rounded-lg border border-slate-200 px-2.5 text-xs focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 focus:outline-none" /></td>
+                    <td className="px-2 py-2.5"><input aria-label={`Notes for ${s.student.fullName}`} value={d.notes} maxLength={500} onChange={(e) => set(s.student.id, { notes: e.target.value })} placeholder="Optional" className="h-9 w-full min-w-[120px] rounded-lg border border-slate-200 px-2.5 text-xs focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 focus:outline-none" /></td>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2">
                         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${status === 'Saved' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{status === 'Saved' ? <Check className="size-3" /> : <CircleDot className="size-3" />}{status}</span>
@@ -177,7 +178,7 @@ function Grid({ sheet, batchId }: { sheet: Sheet; batchId: string }) {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollFade>
       )}
       {clearing && (
         <ConfirmDialog

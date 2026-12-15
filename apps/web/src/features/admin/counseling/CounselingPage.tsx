@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { CalendarDays, CalendarX2, ChevronDown, Clock, ChevronLeft, ChevronRight, Filter, Flag, HeartHandshake, Loader2, Pencil, Plus, RefreshCw, Search, Trash2, TriangleAlert } from 'lucide-react'
 import { api } from '@/lib/api'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import {
   COUNSELING_STATUS_LABELS,
   COUNSELING_TYPE_LABELS,
@@ -132,7 +133,7 @@ export function CounselingPage() {
           </div>
         </div>
         <ErrorBanner message={registry.error?.message ?? error} />
-        <div className="overflow-x-auto">
+        <ScrollFade>
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
               <tr className="border-b border-slate-100">
@@ -177,7 +178,7 @@ export function CounselingPage() {
               )}
             </tbody>
           </table>
-        </div>
+        </ScrollFade>
         <div className="flex items-center justify-between border-t border-slate-100 px-6 py-3 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
           <span>{data && data.total > 0 ? `${data.total} session${data.total === 1 ? '' : 's'}` : 'No sessions'}</span>
           <div className="flex items-center gap-1 normal-case">

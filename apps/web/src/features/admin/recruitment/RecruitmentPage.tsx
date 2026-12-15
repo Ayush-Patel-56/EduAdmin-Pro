@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Award, Briefcase, Columns3, Plus, RefreshCw, Shield, Users, type LucideIcon } from 'lucide-react'
 import { useIsFetching } from '@tanstack/react-query'
 import { ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { useAdminContext } from '../adminContext'
 import { RECRUITMENT, useOverview, useRefreshRecruitment, type Appraisal, type Candidate, type Interview, type Requirement } from './api'
 import { AppraisalsTab } from './AppraisalsTab'
@@ -70,13 +71,13 @@ export function RecruitmentPage() {
         </div>
       </section>
 
-      <nav aria-label="Recruitment sections" className="mt-6 flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+      <ScrollFade role="navigation" aria-label="Recruitment sections" outerClassName="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" className="flex gap-2 p-2">
         <TabButton icon={Columns3} label="Overview & Pipeline" active={tab === 'overview'} onClick={() => go({ tab: 'overview' })} />
         <TabButton icon={Briefcase} label="Job Requirements" count={counts?.requirements} active={tab === 'requirements'} onClick={() => go({ tab: 'requirements' })} />
         <TabButton icon={Users} label="Candidates & Interviews" count={counts?.candidates} active={tab === 'candidates'} onClick={() => go({ tab: 'candidates', view })} />
         <TabButton icon={Award} label="Teacher Appraisals" count={counts?.appraisals} active={tab === 'appraisals'} onClick={() => go({ tab: 'appraisals' })} />
         <TabButton icon={Shield} label="Audit Logs" count={counts?.auditEvents} active={tab === 'audit'} onClick={() => go({ tab: 'audit' })} />
-      </nav>
+      </ScrollFade>
 
       <div className="mt-6">
         {tab === 'overview' && <ErrorBanner message={overview.error?.message} />}

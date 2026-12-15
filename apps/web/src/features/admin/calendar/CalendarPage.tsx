@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Filter, GraduationCap, Loader2, Pencil, Plus, Repeat, Sparkles, Trash2, Users } from 'lucide-react'
 import { api } from '@/lib/api'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { ALL } from '@/features/academic/filters'
 import { formatDay } from '@/features/portal/format'
 import {
@@ -215,7 +216,7 @@ function Header({ icon, title, subtitle, action, onAction, extra }: { icon: Reac
 
 function Table({ headers, children }: { headers: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
+    <ScrollFade>
       <table className="w-full min-w-[820px] text-left">
         <thead>
           <tr className="bg-slate-50/60">
@@ -224,7 +225,7 @@ function Table({ headers, children }: { headers: string[]; children: ReactNode }
         </thead>
         <tbody>{children}</tbody>
       </table>
-    </div>
+    </ScrollFade>
   )
 }
 
