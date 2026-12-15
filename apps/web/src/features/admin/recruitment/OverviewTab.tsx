@@ -33,7 +33,7 @@ export function OverviewTab({ overview, loading, boardSchool, onBoardSchoolChang
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <KpiCard icon={Briefcase} label="Open Vacancies" value={k?.openVacancies.value} hint={k ? `Across ${k.openVacancies.roles} active role${k.openVacancies.roles === 1 ? '' : 's'}` : 'Active roles'} week={k?.openVacancies.newThisWeek} />
         <KpiCard icon={Users} label="Active Candidates" value={k?.activeCandidates.value} hint="In hiring pipeline" week={k?.activeCandidates.newThisWeek} />
         <KpiCard icon={CalendarDays} label="Interviews Scheduled" value={k?.interviewsScheduled.value} hint="Upcoming sessions" week={k?.interviewsScheduled.newThisWeek} />
@@ -64,7 +64,8 @@ export function OverviewTab({ overview, loading, boardSchool, onBoardSchoolChang
         </div>
 
         <div className="mt-4"><ErrorBanner message={moveError} /></div>
-        <div className="mt-4 flex gap-4 overflow-x-auto pb-2">
+        {/* relative keeps the cards' visually hidden labels inside this scroller; without it they widen the whole page. */}
+        <div className="relative mt-4 flex gap-4 overflow-x-auto pb-2">
           {(options?.pipelineStages ?? []).map((stage) => {
             const cards = overview?.pipeline.filter((c) => c.stage === stage) ?? []
             return (

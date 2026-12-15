@@ -51,12 +51,13 @@ export function DashboardPage() {
       </h1>
       <p className="mt-1 text-sm text-slate-500">Overview of academic background and ongoing management tasks</p>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-12">
-        <Card icon={Building2} title="School Background" className="md:col-span-2 xl:col-span-7">
+      {/* Two columns until 2xl: below that a third column leaves Announcements too narrow to read. */}
+      <div className="mt-8 grid gap-4 md:grid-cols-2 2xl:grid-cols-12">
+        <Card icon={Building2} title="School Background" className="md:col-span-2 2xl:col-span-6">
           <SchoolBackground dashboard={dashboard} schoolId={schoolId} />
         </Card>
 
-        <Card icon={Zap} title="Quick Actions" className="xl:col-span-3">
+        <Card icon={Zap} title="Quick Actions" className="2xl:col-span-3">
           <Link
             to="/management/academic-planning"
             className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition hover:bg-slate-50"
@@ -69,7 +70,7 @@ export function DashboardPage() {
           </Link>
         </Card>
 
-        <Card icon={Bell} title="Announcements" className="flex flex-col xl:col-span-2">
+        <Card icon={Bell} title="Announcements" className="flex flex-col 2xl:col-span-3">
           <AnnouncementList items={dashboard.announcements} moreTo="/management/announcements" moreLabel="Manage All" />
         </Card>
       </div>

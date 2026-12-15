@@ -121,7 +121,7 @@ function Profiles({ onEdit, onSchedule }: { onEdit: (c: Candidate) => void; onSc
           {notice && <p className="rounded-lg bg-emerald-50 px-3 py-2.5 text-xs text-emerald-800">{notice}</p>}
         </div>
       )}
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[1100px] text-left text-sm">
           <thead className="border-b border-slate-200 text-[11px] font-bold tracking-wider text-slate-700 uppercase">
             <tr>
