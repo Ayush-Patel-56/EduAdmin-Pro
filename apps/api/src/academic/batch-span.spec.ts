@@ -16,7 +16,7 @@ describe('outsideBatch', () => {
   });
 
   it('after the end: "ended" once it is over, "ends" while it still runs', () => {
-    expect(outsideBatch(d('2026-10-01'), { startDate: d('2026-04-01'), endDate: d('2026-09-30') }, today)).toBe('This batch ended on 30 Sept 2026; pick a day up to then');
+    expect(outsideBatch(d('2026-10-01'), { startDate: d('2026-04-01'), endDate: d('2026-09-30') }, today)).toBe('This batch ended on 30 Sep 2026; pick a day up to then');
     expect(outsideBatch(d('2027-01-05'), { startDate: d('2026-04-01'), endDate: d('2026-12-31') }, today)).toBe('This batch ends on 31 Dec 2026; pick a day up to then');
   });
 });

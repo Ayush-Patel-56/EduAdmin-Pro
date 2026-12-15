@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CalendarPlus, ExternalLink, Loader2, Mail, Phone } from 'lucide-react'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
+import { formatDateTime } from '@/features/portal/format'
 import {
   MODE_LABELS,
   RATING_LABELS,
@@ -254,7 +255,7 @@ function Interviews({ onEdit }: { onEdit: (i: Interview) => void }) {
                   {i.panel && <p className="mt-0.5 text-[11px] text-slate-400">Panel: {i.panel}</p>}
                 </td>
                 <td className="px-5 py-3.5 text-xs text-slate-700">
-                  <p>{when.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                  <p>{formatDateTime(i.scheduledAt)}</p>
                   <p className="text-slate-400">{MODE_LABELS[i.mode]}{upcoming && ' · upcoming'}</p>
                 </td>
                 <td className="max-w-56 px-5 py-3.5 text-xs break-words text-slate-600">

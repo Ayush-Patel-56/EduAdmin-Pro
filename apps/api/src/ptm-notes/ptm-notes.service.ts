@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { TeacherScope } from '../academic/access.service.js';
-import { istToday, parseDate, toIsoDate } from '../common/dates.js';
+import { formatDayLabel, istToday, parseDate, toIsoDate } from '../common/dates.js';
 import { likeEscape } from '../common/like-escape.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -203,8 +203,6 @@ function earlier(a: { day: Date; reason: string }, b: { day: Date; reason: strin
   return b.day < a.day ? b : a;
 }
 
-const dayLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
-
 /**
  * A meeting that has happened (up to today, India), not before the earliest
  * day allowed (its batch's start, or for a note whose batch was deleted, when
@@ -214,7 +212,7 @@ const dayLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numer
 function meetingDates(dto: PtmNoteDto, floor: { day: Date; reason: string } | null) {
   const meetingDate = parseDate(dto.date, 'Meeting date');
   if (meetingDate > istToday()) throw new BadRequestException("You can't log a meeting that hasn't happened yet");
-  if (floor && meetingDate < floor.day) throw new BadRequestException(`The meeting can't be before ${floor.reason} (${dayLabel.format(floor.day)})`);
+  if (floor && meetingDate < floor.day) throw new BadRequestException(`The meeting can't be before ${floor.reason} (${formatDayLabel(floor.day)})`);
   const followUpDate = dto.followUpDate ? parseDate(dto.followUpDate, 'Follow-up date') : null;
   if (followUpDate && followUpDate < meetingDate) throw new BadRequestException("The follow-up can't be before the meeting");
   return { meetingDate, followUpDate };

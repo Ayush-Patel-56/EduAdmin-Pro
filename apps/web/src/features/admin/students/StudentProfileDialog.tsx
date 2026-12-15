@@ -4,7 +4,7 @@ import { api } from '@/lib/api'
 import { EMAIL_PATTERN, isValidIndianMobile } from '@/lib/validators'
 import { Dialog } from '@/components/ui/Dialog'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
-import { formatDay } from '@/features/portal/format'
+import { dash, formatDay } from '@/features/portal/format'
 import {
   STUDENT_STATUS_LABELS,
   useAdminStudent,
@@ -15,7 +15,6 @@ import {
 import { StudentAvatar } from '@/features/students/StudentAvatar'
 import { field } from './styles'
 
-const dash = (v: string | number | null | undefined) => (v === null || v === undefined || v === '' ? '—' : String(v))
 
 function Item({ label, value, className }: { label: string; value: ReactNode; className?: string }) {
   return (

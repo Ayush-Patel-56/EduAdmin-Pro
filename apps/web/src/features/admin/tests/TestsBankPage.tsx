@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BarChart3, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, FileQuestion, ListChecks, Percent, Plus } from 'lucide-react'
 import { ErrorBanner } from '@/components/ui/form'
-import { formatDay } from '@/features/portal/format'
-import { assessmentsBase, time12, useAssessmentOptions, useInvalidateAssessments, useOverview, useTests, weekDays, type Options, type Overview } from '@/features/assessments/api'
+import { formatDay, formatDayMonth, formatTime, formatWeekdayShort } from '@/features/portal/format'
+import { assessmentsBase, useAssessmentOptions, useInvalidateAssessments, useOverview, useTests, weekDays, type Options, type Overview } from '@/features/assessments/api'
 import { QuestionBank } from '@/features/assessments/QuestionBank'
 import { TestDialog } from '@/features/assessments/TestDialog'
 import { TestsTable } from '@/features/assessments/TestsTable'
@@ -75,8 +75,6 @@ export function TestsBankPage() {
   )
 }
 
-const dayName = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' })
-const dayNum = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const shift = (iso: string, days: number) => new Date(new Date(`${iso}T00:00:00Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10)
 
 function TestCalendar({ base, options, overview, scope, onOpen }: { base: string; options: Options; overview: Overview | undefined; scope: SidebarScope; onOpen: (id: string) => void }) {
@@ -127,8 +125,8 @@ function TestCalendar({ base, options, overview, scope, onOpen }: { base: string
               <div key={day} className={`group flex min-h-0 flex-col gap-2 p-3 md:min-h-44 ${today ? 'bg-indigo-50/40' : ''}`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`text-[11px] font-bold tracking-wider uppercase ${today ? 'text-indigo-700' : 'text-slate-500'}`}>{dayName.format(new Date(`${day}T00:00:00Z`))}</p>
-                    <p className={`text-sm font-bold ${today ? 'text-indigo-700' : 'text-slate-900'}`}>{dayNum.format(new Date(`${day}T00:00:00Z`))}</p>
+                    <p className={`text-[11px] font-bold tracking-wider uppercase ${today ? 'text-indigo-700' : 'text-slate-500'}`}>{formatWeekdayShort(day)}</p>
+                    <p className={`text-sm font-bold ${today ? 'text-indigo-700' : 'text-slate-900'}`}>{formatDayMonth(day)}</p>
                   </div>
                   <button type="button" aria-label={`Schedule a test on ${formatDay(day)}`} onClick={() => setScheduling(day)} className="rounded-md p-1 text-slate-300 transition group-hover:text-slate-500 hover:bg-white hover:text-slate-800">
                     <Plus className="size-4" />
@@ -138,7 +136,7 @@ function TestCalendar({ base, options, overview, scope, onOpen }: { base: string
                   <button key={t.id} type="button" onClick={() => onOpen(t.id)} className={`rounded-lg border px-2.5 py-2 text-left transition hover:shadow-sm ${t.phase === 'CANCELLED' ? 'border-slate-200 bg-slate-50 opacity-60' : 'border-indigo-100 bg-white'}`}>
                     <span className={`line-clamp-2 text-xs font-semibold text-slate-900 ${t.phase === 'CANCELLED' ? 'line-through' : ''}`}>{t.title}</span>
                     <span className="mt-0.5 block text-[11px] text-slate-500">
-                      {time12(t.time)} · {t.batch.name}
+                      {formatTime(t.time)} · {t.batch.name}
                     </span>
                     <span className="mt-1 block">
                       <PhaseBadge value={t.phase} />

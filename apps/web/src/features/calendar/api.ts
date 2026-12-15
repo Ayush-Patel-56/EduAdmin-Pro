@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { formatDayMonth, formatFullDay, formatMonthTitle, formatWeekdayShort } from '@/features/portal/format'
 
 export type EventType = 'HOLIDAY' | 'EXAM' | 'EVENT' | 'PARENT_MEETING'
 export type EventRepeat = 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY'
@@ -74,11 +75,10 @@ export const lastOfMonth = (iso: string) => addDays(addMonths(iso, 1), -1)
 /** Monday of the week the date is in. */
 export const weekStart = (iso: string) => addDays(iso, -((toDate(iso).getUTCDay() + 6) % 7))
 
-const fmt = (iso: string, options: Intl.DateTimeFormatOptions) => toDate(iso).toLocaleDateString('en-IN', { ...options, timeZone: 'UTC' })
-export const monthTitle = (iso: string) => fmt(iso, { month: 'long', year: 'numeric' })
-export const weekdayShort = (iso: string) => fmt(iso, { weekday: 'short' }).toUpperCase()
-export const dayMonth = (iso: string) => fmt(iso, { day: 'numeric', month: 'short' })
-export const longDate = (iso: string) => fmt(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+export const monthTitle = formatMonthTitle
+export const weekdayShort = formatWeekdayShort
+export const dayMonth = formatDayMonth
+export const longDate = formatFullDay
 
 /** "8 Nov" or "8 Nov – 10 Nov" for an occurrence. */
 export const span = (o: Pick<Occurrence, 'date' | 'endsOn'>) => (o.date === o.endsOn ? dayMonth(o.date) : `${dayMonth(o.date)} – ${dayMonth(o.endsOn)}`)

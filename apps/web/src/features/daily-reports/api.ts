@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import type { SyllabusItem } from '@/features/academic/api'
+import { formatClock, formatDateTime, formatDay, formatWeekdayDay } from '@/features/portal/format'
 
 export type ReportStatus = 'ON_TIME' | 'LATE' | 'FLAGGED'
 
@@ -124,21 +125,17 @@ export function formProblem(f: ReportForm, today: string): string | null {
   return null
 }
 
-/** "10:15 am" in India, whatever the browser's time zone. */
-export const timeIst = (iso: string) =>
-  new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso)).toLowerCase()
+/** "10:15 AM" in India, whatever the browser's time zone. */
+export const timeIst = formatClock
 
-/** "18 Oct 2026, 10:15 am" in India. */
-export const dateTimeIst = (iso: string) =>
-  `${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso))}, ${timeIst(iso)}`
+/** "18 Oct 2026, 10:15 AM" in India. */
+export const dateTimeIst = formatDateTime
 
 /** "Sunday, 18 Oct 2026" for a YYYY-MM-DD day. */
-export const longDay = (isoDate: string) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${isoDate}T00:00:00Z`))
+export const longDay = formatWeekdayDay
 
 /** "18 Oct 2026" for a YYYY-MM-DD day. */
-export const shortDay = (isoDate: string) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${isoDate}T00:00:00Z`))
+export const shortDay = formatDay
 
 /** "Batch 1A · General · Chapter 1" */
 export const classLine = (r: Pick<DailyReport, 'batch' | 'subject' | 'chapter'>) => [r.batch.name, r.subject, r.chapter].filter(Boolean).join(' · ')

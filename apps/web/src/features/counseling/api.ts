@@ -1,6 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 
+/** The shared 12 hour clock formatter ("2:05 PM"), kept under this import for the counseling pages. */
+export { formatTime } from '@/features/portal/format'
+
 export type CounselingType = 'ACADEMIC' | 'CAREER' | 'PERSONAL' | 'DISCIPLINARY' | 'PARENT_MEETING'
 export type CounselingStatus = 'SCHEDULED' | 'COMPLETED' | 'NO_SHOW' | 'CANCELLED'
 
@@ -102,7 +105,4 @@ export function weekChange(thisWeek: number, lastWeek: number) {
 }
 
 /** "10:30" -> "10:30 AM" */
-export function formatTime(time: string) {
-  const [h, m] = time.split(':').map(Number)
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
-}
+

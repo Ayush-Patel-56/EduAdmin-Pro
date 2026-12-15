@@ -4,8 +4,9 @@ import { CalendarDays, CircleAlert, Clock, FileText, Loader2, MapPin, Pencil, Pl
 import { api } from '@/lib/api'
 import { Dialog } from '@/components/ui/Dialog'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
+import { formatTime } from '@/features/portal/format'
 import {
-  dmy,
+  meetingDay,
   meetingsPath,
   PRIORITY_LABELS,
   PRIORITY_STYLE,
@@ -84,8 +85,8 @@ export function MeetingsPage() {
                       <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 shadow-sm">{TYPE_LABELS[m.type]}</span>
                     </span>
                     <span className="mt-1.5 flex items-center gap-3 text-xs text-slate-500">
-                      <span className="flex items-center gap-1"><CalendarDays className="size-3.5" /> {dmy(m.date)}</span>
-                      {m.time && <span className="flex items-center gap-1"><Clock className="size-3.5" /> {m.time}</span>}
+                      <span className="flex items-center gap-1"><CalendarDays className="size-3.5" /> {meetingDay(m.date)}</span>
+                      {m.time && <span className="flex items-center gap-1"><Clock className="size-3.5" /> {formatTime(m.time)}</span>}
                     </span>
                   </button>
                 </li>
@@ -166,13 +167,13 @@ function MeetingDetail({ schoolId, meeting: m, onChanged, onEdit }: { schoolId: 
             <button type="button" onClick={() => setDeleting(true)} aria-label="Delete meeting" className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="size-4" /></button>
           </div>
         </div>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <Info icon={CalendarDays} tone="bg-sky-50 text-sky-600" label="Date">{dmy(m.date)}</Info>
-          <Info icon={Clock} tone="bg-amber-50 text-amber-500" label="Time">{m.time ?? 'Not set'}</Info>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
+          <Info icon={CalendarDays} tone="bg-sky-50 text-sky-600" label="Date">{meetingDay(m.date)}</Info>
+          <Info icon={Clock} tone="bg-amber-50 text-amber-500" label="Time">{m.time ? formatTime(m.time) : 'Not set'}</Info>
           <Info icon={MapPin} tone="bg-violet-50 text-violet-600" label="Venue">{m.venue ?? 'Not set'}</Info>
           <Info icon={UsersRound} tone="bg-emerald-50 text-emerald-600" label="Attendees">{m.attendees.length ? m.attendees.join(', ') : 'Not listed'}</Info>
           <Info icon={FileText} tone="bg-emerald-50 text-emerald-600" label="Minutes Prepared By">{m.minutesPreparedBy ?? 'Not specified'}</Info>
-          <Info icon={CalendarDays} tone="bg-rose-50 text-rose-500" label="Next Meeting Date">{dmy(m.nextMeetingDate) ?? 'Not scheduled'}</Info>
+          <Info icon={CalendarDays} tone="bg-rose-50 text-rose-500" label="Next Meeting Date">{meetingDay(m.nextMeetingDate) ?? 'Not scheduled'}</Info>
         </div>
       </section>
 
@@ -193,7 +194,7 @@ function MeetingDetail({ schoolId, meeting: m, onChanged, onEdit }: { schoolId: 
       {deleting && (
         <ConfirmDialog
           title="Delete meeting?"
-          message={<><strong className="text-slate-900">{m.title}</strong> ({dmy(m.date)}) and its {m.agendaItems.length} agenda item{m.agendaItems.length === 1 ? '' : 's'} will be deleted. This can’t be undone.</>}
+          message={<><strong className="text-slate-900">{m.title}</strong> ({meetingDay(m.date)}) and its {m.agendaItems.length} agenda item{m.agendaItems.length === 1 ? '' : 's'} will be deleted. This can’t be undone.</>}
           confirmLabel="Delete Meeting"
           onConfirm={async () => {
             await api(`${meetingsPath(schoolId)}/${m.id}`, { method: 'DELETE' })
@@ -276,7 +277,7 @@ function AgendaCard({ schoolId, meetingId, item, onChanged }: { schoolId: string
       {(item.responsible || item.targetDate || item.communicatedTo || item.communicatedBy) && (
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
           {item.responsible && <Detail label="Responsibility">{item.responsible}</Detail>}
-          {item.targetDate && <Detail label="Target Date">{dmy(item.targetDate)}</Detail>}
+          {item.targetDate && <Detail label="Target Date">{meetingDay(item.targetDate)}</Detail>}
           {item.communicatedTo && <Detail label="Communicated To">{item.communicatedTo}</Detail>}
           {item.communicatedBy && <Detail label="Communicated By">{item.communicatedBy}</Detail>}
         </div>

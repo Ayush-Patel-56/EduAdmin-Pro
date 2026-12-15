@@ -149,12 +149,12 @@ function ClassSchedules() {
               <tr key={c.id} className="border-t border-slate-100 text-sm text-slate-700">
                 <td className="px-5 py-3 whitespace-nowrap">
                   <span className="font-semibold text-slate-900">{formatDay(c.date)}</span>
-                  <span className="block text-xs text-slate-500">{c.time}{c.room ? ` • ${c.room}` : ''}</span>
+                  <span className="block text-xs text-slate-500">{c.time}{c.room ? ` · ${c.room}` : ''}</span>
                 </td>
                 <td className="px-5 py-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${SPECIAL_TYPE_STYLE[c.type]}`}>{SPECIAL_TYPE_LABELS[c.type]}</span></td>
                 <td className="px-5 py-3">
                   <span className="font-semibold text-slate-900">{c.title}</span>
-                  <span className="block text-xs text-slate-500">{[c.batch.name, c.subject].filter(Boolean).join(' • ')}</span>
+                  <span className="block text-xs text-slate-500">{[c.batch.name, c.subject].filter(Boolean).join(' · ')}</span>
                 </td>
                 <td className="px-5 py-3">
                   {c.faculty ? <>{c.faculty.name}{c.faculty.email && <span className="block text-xs text-slate-400">{c.faculty.email}</span>}</> : <span className="text-slate-400 italic">Not set</span>}

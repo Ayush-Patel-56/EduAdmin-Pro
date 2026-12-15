@@ -23,6 +23,6 @@ describe('daily report exports', () => {
     const [row] = reportRows([report])
     expect(row[0]).toBe('2026-10-15')
     expect(row[6]).toBe('Late')
-    expect(row[7]).toBe('17 Oct 2026, 10:15 am')
+    expect(row[7]).toBe('17 Oct 2026, 10:15 AM')
   })
 })

@@ -46,8 +46,8 @@ describe('daily report form', () => {
 describe('daily report display', () => {
   // TZ is set per run (the web tests also run under America/Los_Angeles and Pacific/Kiritimati): IST is shown regardless.
   it('shows submission times in India and days as calendar dates', () => {
-    expect(timeIst('2026-10-18T04:45:00.000Z')).toBe('10:15 am')
-    expect(dateTimeIst('2026-10-18T18:45:00.000Z')).toBe('19 Oct 2026, 12:15 am')
+    expect(timeIst('2026-10-18T04:45:00.000Z')).toBe('10:15 AM')
+    expect(dateTimeIst('2026-10-18T18:45:00.000Z')).toBe('19 Oct 2026, 12:15 AM')
     expect(longDay('2026-10-18')).toBe('Sunday, 18 Oct 2026')
     expect(shortDay('2026-10-18')).toBe('18 Oct 2026')
     expect(classLine(report)).toBe('Batch 1A · General · Chapter 1')

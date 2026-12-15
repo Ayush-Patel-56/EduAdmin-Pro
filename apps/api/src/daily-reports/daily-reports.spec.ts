@@ -132,7 +132,7 @@ describe('DailyReportsService: faculty', () => {
     await expect(service.submit(scope(), dto({ date: '2020-01-01' }))).rejects.toEqual(new BadRequestException('This batch started on 1 Apr 2026; pick a day from then'));
     await expect(service.submit(scope(), dto({ date: '2026-04-01' }))).resolves.toEqual({ id: 'r1', late: false });
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: d('2026-04-01'), endDate: d('2026-09-30') }]);
-    await expect(service.submit(scope(), dto({ date: '2026-10-01' }))).rejects.toThrow('This batch ended on 30 Sept 2026; pick a day up to then');
+    await expect(service.submit(scope(), dto({ date: '2026-10-01' }))).rejects.toThrow('This batch ended on 30 Sep 2026; pick a day up to then');
     await expect(service.update(scope(), 'r1', dto({ date: '2026-03-31' }))).rejects.toThrow('This batch started on 1 Apr 2026');
     expect(prisma.dailyReport.updateMany).not.toHaveBeenCalled();
   });

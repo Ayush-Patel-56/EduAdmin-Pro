@@ -4,7 +4,7 @@ import { Filter, Loader2, Search, UserRound } from 'lucide-react'
 import { ErrorBanner } from '@/components/ui/form'
 import { ALL } from '@/features/academic/filters'
 import { StudentAvatar } from '@/features/students/StudentAvatar'
-import { formatDay } from '@/features/portal/format'
+import { dash, formatDay } from '@/features/portal/format'
 import {
   STUDENT_STATUS_LABELS,
   useTeacherRoster,
@@ -166,7 +166,6 @@ function Card({ title, children, className }: { title?: string; children: ReactN
   )
 }
 
-const dash = (v: string | number | null) => (v === null || v === '' ? '—' : String(v))
 
 function StudentDetailView({ student }: { student: TeacherStudentDetail }) {
   return (
@@ -177,7 +176,7 @@ function StudentDetailView({ student }: { student: TeacherStudentDetail }) {
           <div>
             <p className="text-xl font-bold text-slate-900">{student.fullName}</p>
             <p className="mt-1 text-sm text-slate-600">
-              Class {student.classLevel ?? 'N/A'} • {student.batch?.name ?? 'Unassigned Batch'} • Roll No. {student.rollNumber ?? 'N/A'}
+              Class {dash(student.classLevel)} · {student.batch?.name ?? 'Unassigned Batch'} · Roll {dash(student.rollNumber)}
             </p>
           </div>
         </div>

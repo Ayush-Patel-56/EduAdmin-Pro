@@ -1,6 +1,6 @@
 import { BadRequestException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { MailService, type Email } from '../auth/mail.service.js';
-import { istToday, toIsoDate } from '../common/dates.js';
+import { formatLongDayLabel, istToday, toIsoDate } from '../common/dates.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RateLimitService } from '../rate-limit/rate-limit.service.js';
@@ -22,7 +22,6 @@ export type AdminSection = { school: string; submitted: number; late: number; fl
 export type TeacherSection = { school: string; today: Report[]; flagged: Report[]; batches: number };
 export type Digest = { day: string; name: string; admin: AdminSection[]; teaching: TeacherSection[] };
 
-const dayLabel = (d: Date) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 /**
@@ -174,7 +173,7 @@ export class DigestService {
 
 /** The digest as an email: plain text and simple HTML. */
 export function compose(to: string, d: Digest, opts: { requestedWhileOff?: boolean } = {}): Email {
-  const when = dayLabel(new Date(`${d.day}T00:00:00Z`));
+  const when = formatLongDayLabel(new Date(`${d.day}T00:00:00Z`));
   const line = (r: Report) => `${r.teacherName} · ${r.batch.name} · ${r.subject} · ${r.late ? 'Late' : 'On time'}${r.flaggedAt ? ' · Flagged' : ''}`;
   const text: string[] = [`Hi ${d.name},`, '', `Your daily report digest for ${when}.`];
   const html: string[] = [`<p style="margin:0 0 12px">Hi ${escapeHtml(d.name)},</p><p style="margin:0 0 20px;color:#475569">Your daily report digest for <strong>${escapeHtml(when)}</strong>.</p>`];
