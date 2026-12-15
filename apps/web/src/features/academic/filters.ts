@@ -36,6 +36,16 @@ export function savedFor(current: Saved, storageKey: string): Saved {
   return current.key === storageKey ? current : { key: storageKey, ...readStored(storageKey) }
 }
 
+/**
+ * The batch to keep when the Program filter changes: the current batch if it
+ * belongs to the new program, otherwise All. Choosing All programs resets
+ * Batch to All too, so the two filters never disagree.
+ */
+export function batchForProgram(batches: { id: string; programId: string }[], batchId: string, programId: string): string {
+  if (programId === ALL) return ALL
+  return batches.some((b) => b.id === batchId && b.programId === programId) ? batchId : ALL
+}
+
 function store(key: string, value: { programId: string; batchId: string }) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
@@ -75,8 +85,7 @@ export function useAcademicFilters(structure: Structure | undefined, storageKey:
 
   const setProgramId = useCallback(
     (id: string) => {
-      const keepBatch = id === ALL || batches.some((b) => b.id === batchId && b.programId === id)
-      update({ programId: id, batchId: keepBatch ? batchId : ALL })
+      update({ programId: id, batchId: batchForProgram(batches, batchId, id) })
     },
     [batches, batchId, update],
   )

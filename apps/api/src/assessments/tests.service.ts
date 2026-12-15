@@ -281,6 +281,11 @@ export class TestsService {
    * With answers, marks and counts are worked out from them (every question of
    * the paper gets an outcome); without, the marks given are stored with any
    * counts. Under a lock on the test, so two saves can't interleave.
+   *
+   * Any active teacher of the batch may enter results, not only the teacher
+   * who created the test (editing or cancelling it is limited to them, see
+   * canEdit). This is deliberate: a class teacher or a substitute can enter
+   * marks, and each save records who graded it.
    */
   async saveResults(actor: Actor, id: string, dto: ResultsDto) {
     activeFacultyId(actor);
@@ -447,6 +452,7 @@ export class TestsService {
       test: toTest(test, new Date()),
       paper: paper.map(toPaperQuestion),
       stats: { ...classStats(scores, test.totalMarks), students: roster.length, passPercent: PASS_PERCENT },
+      // Any active teacher of the batch can grade, not only the test's creator (see saveResults).
       canGrade: !isTeacher(actor) || (actor.scope.active && !!actor.scope.facultyId),
       rows: roster.map((s) => {
         const r = byStudent.get(s.id);
@@ -553,13 +559,13 @@ async function lockTest(tx: Prisma.TransactionClient, schoolId: string, id: stri
 /** When a test with this start and length ends. */
 const endOf = (startsAt: Date, minutes: number) => new Date(startsAt.getTime() + minutes * 60_000);
 
-/** Tests are scheduled within a year either side of today; an edit may keep an older time as it is. */
 /** A test is on a day its batch runs: from its start date, up to its end date if it has one. */
 function onBatchDay(dto: TestDto, batch: BatchSpan) {
   const outside = outsideBatch(parseDate(dto.date, 'Test date'), batch);
   if (outside) throw new BadRequestException(outside);
 }
 
+/** Tests are scheduled within a year either side of today; an edit may keep an older time as it is. */
 function testStart(dto: TestDto, current: Date | null): Date {
   const startsAt = istInstant(dto.date, dto.time, 'Test date');
   if (current && startsAt.getTime() === current.getTime()) return startsAt;
