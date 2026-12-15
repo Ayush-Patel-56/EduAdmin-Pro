@@ -1,7 +1,8 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, Download, Filter, Loader2, RefreshCw, Search, Star, TrendingDown, TrendingUp, TriangleAlert } from 'lucide-react'
 import { ExportDialog } from '@/components/ui/ExportDialog'
 import { ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { ALL } from '@/features/academic/filters'
 import { formatDay } from '@/features/portal/format'
 import { rateColor, useOverview, type Overview } from '@/features/attendance/api'
@@ -142,8 +143,16 @@ function Kpi({ label, icon: Icon, iconClass, children }: { label: string; icon: 
 
 function Heatmap({ overview: o }: { overview: Overview }) {
   const dense = o.heatmap.dates.length > 31
+  // Dates run oldest first, so open on the newest days (the right end) whenever the range changes.
+  const scroller = useRef<HTMLDivElement>(null)
+  const range = `${o.heatmap.dates[0] ?? ''}:${o.heatmap.dates.at(-1) ?? ''}:${o.heatmap.batches.length}`
+  useEffect(() => {
+    const el = scroller.current
+    if (el) el.scrollLeft = el.scrollWidth
+  }, [range])
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+    // min-w-0 lets the grid column shrink so the heatmap scrolls inside its card, not the page.
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
       <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
         <h2 className="text-base font-bold text-slate-900">Daily Attendance Heatmap</h2>
         <ul className="flex flex-wrap gap-3">
@@ -156,11 +165,11 @@ function Heatmap({ overview: o }: { overview: Overview }) {
       {o.heatmap.batches.length === 0 ? (
         <p className="mt-8 text-sm text-slate-400 italic">No attendance marked in this period.</p>
       ) : (
-        <div className="mt-6 overflow-x-auto">
+        <ScrollFade scrollRef={scroller} fadeStart={false} outerClassName="mt-6">
           <table className="border-separate border-spacing-1">
             <thead>
               <tr>
-                <th className="min-w-36 pr-3 text-left text-[11px] font-bold tracking-wider text-slate-500 uppercase">Class</th>
+                <th className="sticky left-0 z-[1] min-w-36 bg-white pr-3 text-left text-[11px] font-bold tracking-wider text-slate-500 uppercase">Class</th>
                 {o.heatmap.dates.map((d) => (
                   <th key={d} className={`text-center text-[10px] font-semibold text-slate-400 ${dense ? 'w-3' : 'w-6'}`}>{dense ? '' : d.slice(8)}</th>
                 ))}
@@ -169,8 +178,8 @@ function Heatmap({ overview: o }: { overview: Overview }) {
             <tbody>
               {o.heatmap.batches.map((b) => (
                 <tr key={b.id}>
-                  <td className="pr-3">
-                    <p className="text-xs font-bold text-slate-900">{b.program} • {b.name}</p>
+                  <td className="sticky left-0 z-[1] bg-white pr-3">
+                    <p className="text-xs font-bold text-slate-900">{b.name} · {b.program}</p>
                     <p className="text-[10px] text-slate-500">{b.rate === null ? '—' : `${b.rate}% this period`}</p>
                   </td>
                   {b.cells.map((c) => {
@@ -186,7 +195,7 @@ function Heatmap({ overview: o }: { overview: Overview }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollFade>
       )}
     </section>
   )
@@ -205,7 +214,7 @@ function Attention({ overview: o }: { overview: Overview }) {
             <li key={b.id} className="flex items-center justify-between rounded-xl border border-slate-200 p-4">
               <div>
                 <p className="text-sm font-bold text-slate-900">{b.name}</p>
-                <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{b.program}{b.declining ? ' • declining' : ''}</p>
+                <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{b.program}{b.declining ? ' · declining' : ''}</p>
               </div>
               <span className={`text-sm font-bold ${b.rate !== null && b.rate < 75 ? 'text-red-600' : 'text-slate-900'}`}>{b.rate === null ? '—' : `${b.rate}%`}</span>
             </li>
@@ -235,7 +244,7 @@ function StudentDetail({ overview: o }: { overview: Overview }) {
           <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} placeholder="Search student or batch..." aria-label="Search student or batch" className="h-10 w-full rounded-lg border border-slate-200 pr-3 pl-9 text-sm focus:outline-none sm:w-80" />
         </div>
       </div>
-      <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+      <ScrollFade outerClassName="mt-5 overflow-hidden rounded-xl border border-slate-200">
         <table className="w-full min-w-[760px] text-left">
           <thead>
             <tr className="border-b border-slate-200">
@@ -265,8 +274,8 @@ function StudentDetail({ overview: o }: { overview: Overview }) {
             )}
           </tbody>
         </table>
-      </div>
-      <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 px-5 py-3">
+      </ScrollFade>
+      <div className="mt-4 flex flex-col items-center justify-between gap-3 rounded-xl bg-slate-50 px-5 py-3 sm:flex-row">
         <p className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
           Showing {rows.length ? (current - 1) * PAGE + 1 : 0}-{Math.min(current * PAGE, rows.length)} of {rows.length} entries
         </p>

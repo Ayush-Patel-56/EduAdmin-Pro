@@ -5,8 +5,10 @@ import { ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText, Loader2
 import { api } from '@/lib/api'
 import { Dialog } from '@/components/ui/Dialog'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { removalLines } from '@/features/students/api'
 import { ALL } from '@/features/academic/filters'
+import { dash } from '@/features/portal/format'
 import {
   STUDENT_STATUS_LABELS,
   useAdminRoster,
@@ -163,7 +165,7 @@ export function StudentsPage() {
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <ScrollFade>
                 <table className="w-full min-w-[860px] text-left text-sm">
                   <thead className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                     <tr className="border-b border-slate-100">
@@ -179,7 +181,7 @@ export function StudentsPage() {
                   <tbody className="divide-y divide-slate-100">
                     {data.items.map((s) => (
                       <tr key={s.id} className="hover:bg-slate-50/70">
-                        <td className="px-6 py-4 text-slate-700">{s.rollNumber ?? 'N/A'}</td>
+                        <td className="px-6 py-4 text-slate-700">{dash(s.rollNumber)}</td>
                         <td className="px-3 py-4">
                           <button type="button" onClick={() => openProfile(s.id)} className="flex items-center gap-3 text-left">
                             <StudentAvatar name={s.fullName} photoUrl={s.photoUrl} />
@@ -191,7 +193,7 @@ export function StudentsPage() {
                             </span>
                           </button>
                         </td>
-                        <td className="px-3 py-4 text-slate-700">{s.classLevel ?? 'N/A'}</td>
+                        <td className="px-3 py-4 text-slate-700">{dash(s.classLevel)}</td>
                         <td className="px-3 py-4 text-slate-700">{s.program?.name ?? 'Unassigned'}</td>
                         <td className="px-3 py-4">
                           {s.batch ? (
@@ -200,7 +202,7 @@ export function StudentsPage() {
                             <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold tracking-wide text-blue-700 uppercase">Unassigned</span>
                           )}
                         </td>
-                        <td className="px-3 py-4 text-slate-700">{s.phone ?? s.parentContact ?? 'N/A'}</td>
+                        <td className="px-3 py-4 text-slate-700">{dash(s.phone ?? s.parentContact)}</td>
                         <td className="px-6 py-4">
                           <div className="flex justify-end gap-1">
                             <button type="button" aria-label={`Edit ${s.fullName}`} onClick={() => void editFromRow(s)} className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600">
@@ -215,7 +217,7 @@ export function StudentsPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollFade>
               <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs text-slate-600">
                 <p className="font-medium">
                   Showing {from} to {to} of {data.total} entries

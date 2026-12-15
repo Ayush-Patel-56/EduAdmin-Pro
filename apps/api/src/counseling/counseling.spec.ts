@@ -116,3 +116,48 @@ describe('CounselingService: faculty', () => {
     expect(prisma.counselingSession.delete).not.toHaveBeenCalled();
   });
 });
+
+describe('CounselingService: overdue sessions and stable order (#113, #124)', () => {
+  const session = (over: Record<string, unknown>) => ({
+    id: 'c1',
+    student: { id: 's1', fullName: 'Aarav', rollNumber: 'J01', classLevel: '11th', batch: { name: 'JEE A' } },
+    counselorFacultyId: 'fac-1',
+    counselorUserId: null,
+    counselorName: 'Anita Rao',
+    type: 'ACADEMIC',
+    status: 'SCHEDULED',
+    scheduledAt: new Date(Date.now() - 86_400_000),
+    durationMinutes: 30,
+    nextSessionDate: null,
+    notes: null,
+    actionItems: null,
+    flagged: false,
+    ...over,
+  });
+
+  it('a session still Scheduled after its time reads as overdue and is counted; the stored status is left alone', async () => {
+    const { service, prisma } = build();
+    prisma.counselingSession.findMany.mockResolvedValueOnce([
+      session({ id: 'past' }),
+      session({ id: 'future', scheduledAt: new Date(Date.now() + 86_400_000) }),
+      session({ id: 'done', status: 'COMPLETED' }),
+    ]);
+    const out = await service.adminList('school-1', {} as never);
+    expect(out.items.map((s) => [s.id, s.status, s.overdue])).toEqual([
+      ['past', 'SCHEDULED', true],
+      ['future', 'SCHEDULED', false],
+      ['done', 'COMPLETED', false],
+    ]);
+    const overdueCount = prisma.counselingSession.count.mock.calls.find((c) => c[0].where.status === 'SCHEDULED' && c[0].where.scheduledAt?.lt);
+    expect(overdueCount?.[0].where).toMatchObject({ schoolId: 'school-1', status: 'SCHEDULED' });
+    expect(out.kpis).toHaveProperty('overdue');
+    expect(prisma.counselingSession.update).not.toHaveBeenCalled();
+  });
+
+  it('lists break ties on time with the id, so pages never repeat or skip a session', async () => {
+    const { service, prisma } = build();
+    await service.adminList('school-1', {} as never);
+    expect(prisma.counselingSession.findMany.mock.calls[0][0].orderBy).toEqual([{ scheduledAt: 'desc' }, { id: 'asc' }]);
+  });
+});
+

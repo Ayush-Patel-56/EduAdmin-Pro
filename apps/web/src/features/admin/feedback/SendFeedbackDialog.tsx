@@ -41,7 +41,7 @@ export function SendFeedbackDialog({ schoolId, onSent, onClose }: Props) {
           <label htmlFor="fb-target" className={labelClass}>Select Faculty Member (Target) *</label>
           <select id="fb-target" value={target} onChange={(e) => setTarget(e.target.value)} className={`${inputClass()} h-11`}>
             <option value="ALL">All Faculty (General Announcement / Feedback)</option>
-            {(recipients.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} — ({r.subject})</option>)}
+            {(recipients.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} ({r.subject})</option>)}
           </select>
           {recipients.error && <p className="mt-1 text-[11px] text-red-600">{recipients.error.message}</p>}
         </div>

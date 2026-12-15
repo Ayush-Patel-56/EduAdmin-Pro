@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { typeLabel, typeTone } from '@/features/announcements/announcementForm'
+import { todayIst } from '@/lib/dates'
 import { formatDay } from './format'
 
 /** A dashboard card's line: `date` is the day it is about (YYYY-MM-DD). */
@@ -14,6 +15,7 @@ type AnnouncementListProps = {
 }
 
 export function AnnouncementList({ items, moreTo, moreLabel = 'View All' }: AnnouncementListProps) {
+  const today = todayIst()
   return (
     <>
       <ul className="flex-1 space-y-2">
@@ -25,6 +27,9 @@ export function AnnouncementList({ items, moreTo, moreLabel = 'View All' }: Anno
               <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wide uppercase ring-1 ${typeTone(a.category)}`}>
                 {typeLabel(a.category, a.customCategory)}
               </span>
+              {a.date > today && (
+                <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-sky-700 uppercase ring-1 ring-sky-200">Upcoming</span>
+              )}
               <time dateTime={a.date} className="ml-auto text-[10px] text-slate-400">
                 {formatDay(a.date)}
               </time>

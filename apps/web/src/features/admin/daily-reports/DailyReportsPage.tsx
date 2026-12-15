@@ -100,7 +100,7 @@ function DailyTeacherReports() {
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         <Kpi icon={ClipboardList} iconClass="bg-emerald-50 text-emerald-600" value={day?.kpis.submitted} label="Reports Submitted" sub={day ? `${day.kpis.late} late` : ' '} />
         <Kpi icon={UsersRound} iconClass="bg-sky-50 text-sky-600" value={day?.kpis.teachers} label="Teachers Reported" sub="for this date" />
-        <Kpi icon={BookOpen} iconClass="bg-amber-50 text-amber-600" value={day?.kpis.classes} label="Classes Logged" sub="each batch's subjects reported" />
+        <Kpi icon={BookOpen} iconClass="bg-amber-50 text-amber-600" value={day?.kpis.classes} label="Classes Logged" sub="subjects reported across batches" />
       </div>
 
       <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

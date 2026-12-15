@@ -21,6 +21,7 @@ import { SPECIAL_TYPE_LABELS } from '@/features/schedule/api'
 import { RegenerateCodeDialog } from './RegenerateCodeDialog'
 import { useAdminContext } from './adminContext'
 import { useDashboard, type Dashboard, type MouStatus } from './useDashboard'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -251,7 +252,7 @@ function Schedule({ rows }: { rows: Dashboard['todaySchedule'] }) {
           Manage Schedule
         </Link>
       </div>
-      <div className="overflow-x-auto">
+      <ScrollFade>
         <table className="w-full min-w-[560px] text-left">
           <thead>
             <tr className="border-y border-slate-100">
@@ -272,7 +273,7 @@ function Schedule({ rows }: { rows: Dashboard['todaySchedule'] }) {
             ) : (
               rows.map((r) => (
                 <tr key={r.id} className="border-b border-slate-50 text-sm text-slate-700">
-                  <td className="px-6 py-3 font-medium">{r.time}</td>
+                  <td className="px-6 py-3 font-medium whitespace-nowrap">{r.time}</td>
                   <td className="px-6 py-3">
                     <span className="font-semibold text-slate-900">{r.className}</span>
                     {r.type && (
@@ -289,7 +290,7 @@ function Schedule({ rows }: { rows: Dashboard['todaySchedule'] }) {
             )}
           </tbody>
         </table>
-      </div>
+      </ScrollFade>
       <p className="border-t border-slate-100 py-4 text-center text-xs text-slate-500">
         © {CURRENT_YEAR} EduAdmin Management System. Institutional Grade Security.
       </p>

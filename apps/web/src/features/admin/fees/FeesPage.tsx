@@ -79,12 +79,9 @@ export function FeesPage() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Fee Management</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage Fee Types, Financial Details, Scope &amp; Relations, Student Records, and Transaction Logistics</p>
+          <p className="mt-1 text-sm text-slate-500">Fee structures, dues and payments for your school.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setImporting(tab)} className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">
-            <FileSpreadsheet className="size-4" /> Upload from Excel
-          </button>
           <button type="button" onClick={() => void refresh()} disabled={refreshing} className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-60">
             <RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} /> Refresh
           </button>
@@ -159,7 +156,7 @@ function Ring({ percent }: { percent: number | null }) {
       {percent !== null && (
         <circle cx="28" cy="28" r={r} fill="none" stroke="#0f172a" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(Math.min(percent, 100) / 100) * c} ${c}`} transform="rotate(-90 28 28)" />
       )}
-      <text x="28" y="31" textAnchor="middle" className="fill-slate-900 text-[10px] font-bold">{percent === null ? '—' : `${Math.round(percent)}%`}</text>
+      <text x="28" y="31" textAnchor="middle" className="fill-slate-900 text-[10px] font-bold">{percent === null ? '—' : `${percent}%`}</text>
     </svg>
   )
 }
@@ -204,7 +201,7 @@ function ActionButtons({ onExport, onImport, primary, onPrimary, canExport }: { 
 
 function Pager({ page, pages, total, noun, onPage }: { page: number; pages: number; total: number; noun: string; onPage: (p: number) => void }) {
   return (
-    <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row">
       <p className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
         Showing {total ? (page - 1) * PAGE + 1 : 0}-{Math.min(page * PAGE, total)} of {total} {noun}
       </p>
@@ -315,13 +312,13 @@ function StructuresTab({ schoolId, schoolName, yearStartMonth, onImport }: { sch
         ) : list.isPending ? (
           <div className="flex justify-center py-16"><Loader2 className="size-6 animate-spin text-slate-300" aria-label="Loading" /></div>
         ) : rows.length === 0 ? (
-          <Empty icon={Layers} title="No Fee Structures Found" text={q || category ? 'No fee structure matches these filters.' : 'Create your fee categories or click "Upload from Excel" to import them in bulk.'} />
+          <Empty icon={Layers} title="No Fee Structures Found" text={q || category ? 'No fee structure matches these filters.' : 'Create your fee categories or click "Upload Excel" to import them in bulk.'} />
         ) : null}
         <Pager page={current} pages={pages} total={rows.length} noun="fee structures" onPage={setPage} />
       </section>
 
       {dialog?.kind === 'form' && <StructureDialog schoolId={schoolId} structure={dialog.structure} academic={academic} yearStartMonth={yearStartMonth} onSaved={invalidate} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'assess' && <AssessDialog schoolId={schoolId} structure={dialog.structure} onSaved={invalidate} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'assess' && <AssessDialog schoolId={schoolId} structure={dialog.structure} yearStartMonth={yearStartMonth} onSaved={invalidate} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'delete' && (
         <ConfirmDialog
           title="Delete fee structure?"
@@ -433,7 +430,7 @@ function PaymentsTab({ schoolId, schoolName, onImport }: { schoolId: string; sch
         ) : !data ? (
           <div className="flex justify-center py-16"><Loader2 className="size-6 animate-spin text-slate-300" aria-label="Loading" /></div>
         ) : data.total === 0 ? (
-          <Empty icon={FileText} title="No Payment Records Found" text={q || status ? 'No record matches these filters.' : 'Record student fee transactions, assess a mandatory fee, or click "Upload from Excel" to import payments in bulk.'} />
+          <Empty icon={FileText} title="No Payment Records Found" text={q || status ? 'No record matches these filters.' : 'Record student fee transactions, assess a mandatory fee, or click "Upload Excel" to import payments in bulk.'} />
         ) : null}
         <Pager page={data?.page ?? 1} pages={pages} total={data?.total ?? 0} noun="payment records" onPage={setPage} />
       </section>

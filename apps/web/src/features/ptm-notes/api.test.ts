@@ -57,7 +57,7 @@ describe('PTM form', () => {
 
   // The web tests also run under TZ=America/Los_Angeles and Pacific/Kiritimati: days stay calendar days.
   it('labels read like the screenshots', () => {
-    expect(studentLabel(note.student)).toBe('Ayush Rajeshkumar Patel (N/A)')
+    expect(studentLabel(note.student)).toBe('Ayush Rajeshkumar Patel (\u2014)')
     expect(studentLabel({ fullName: 'Diya', rollNumber: 'RN-12' })).toBe('Diya (RN-12)')
     expect(shortDay('2026-10-18')).toBe('18 Oct 2026')
   })

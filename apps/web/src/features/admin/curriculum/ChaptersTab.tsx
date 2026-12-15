@@ -120,7 +120,7 @@ function ChapterFields({ v, set, options, idPrefix }: { v: ChapterValues; set: (
         aria-label="Chapter code"
         value={v.code}
         onChange={(e) => set('code', e.target.value.toUpperCase())}
-        placeholder="Chapter Code (e.g. PHY-11-CH03)"
+        placeholder="Code (e.g. PHY-11-CH03)"
         maxLength={40}
         spellCheck={false}
         className={`${field} font-mono placeholder:font-sans`}

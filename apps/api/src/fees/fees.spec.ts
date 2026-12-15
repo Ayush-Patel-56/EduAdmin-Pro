@@ -216,7 +216,7 @@ describe('review of #20', () => {
 
   it('assessing reads the fee under a shared lock', async () => {
     const { service, prisma } = build();
-    prisma.feeStructure.findUniqueOrThrow.mockResolvedValue({ id: 'fs-1', mandatory: true, dueDay: 5, frequency: 'MONTHLY', amountPaise: 100, programId: null, batchId: null });
+    prisma.feeStructure.findUniqueOrThrow.mockResolvedValue({ id: 'fs-1', mandatory: true, dueDay: 5, frequency: 'MONTHLY', amountPaise: 100, programId: null, batchId: null, academicYear: '2026-27' });
     await service.assess('school-1', 'u', 'fs-1', { month: '2026-11' });
     expect(lockOf(prisma.$queryRaw.mock.calls[0])).toBe('FeeStructure SHARE');
   });
@@ -337,12 +337,28 @@ describe('FeesService.assess', () => {
     const { service, prisma } = build();
     prisma.feeStructure.findUniqueOrThrow.mockResolvedValueOnce({ id: 'fs-1', mandatory: false });
     await expect(service.assess('school-1', 'u', 'fs-1', { month: '2026-11' })).rejects.toThrow('Only mandatory fees');
-    prisma.feeStructure.findUniqueOrThrow.mockResolvedValueOnce({ id: 'fs-1', mandatory: true, dueDay: 31, frequency: 'MONTHLY', amountPaise: 100, programId: 'p1', batchId: null });
+    prisma.feeStructure.findUniqueOrThrow.mockResolvedValueOnce({ id: 'fs-1', mandatory: true, dueDay: 31, frequency: 'MONTHLY', amountPaise: 100, programId: 'p1', batchId: null, academicYear: '2026-27' });
     prisma.student.findMany.mockResolvedValueOnce([{ id: 'a' }, { id: 'b' }]);
     prisma.feeDue.createMany.mockResolvedValueOnce({ count: 1 });
     await expect(service.assess('school-1', 'u', 'fs-1', { month: '2026-11' })).resolves.toEqual({ period: '2026-11', dueDate: '2026-11-30', created: 1, alreadyAssessed: 1 });
     expect(prisma.student.findMany.mock.calls[0][0].where).toEqual({ schoolId: 'school-1', status: 'ACTIVE', programId: 'p1' });
     expect(prisma.feeDue.createMany.mock.calls[0][0].skipDuplicates).toBe(true);
+  });
+
+  it('only months inside the fee academic year are assessed, using the school start month', async () => {
+    const { service, prisma } = build();
+    const fee = { id: 'fs-1', mandatory: true, dueDay: 5, frequency: 'MONTHLY', amountPaise: 100, programId: null, batchId: null, academicYear: '2026-27' };
+    prisma.feeStructure.findUniqueOrThrow.mockResolvedValue(fee);
+    for (const month of ['2031-01', '2026-03', '2027-04']) {
+      await expect(service.assess('school-1', 'u', 'fs-1', { month })).rejects.toThrow('2026-27 academic year');
+    }
+    expect(prisma.feeDue.createMany).not.toHaveBeenCalled();
+    await expect(service.assess('school-1', 'u', 'fs-1', { month: '2026-04' })).resolves.toMatchObject({ period: '2026-04' });
+    await expect(service.assess('school-1', 'u', 'fs-1', { month: '2027-03' })).resolves.toMatchObject({ period: '2027-03' });
+    // A school whose year starts in June: June 2026 to May 2027.
+    prisma.school.findUniqueOrThrow.mockResolvedValue({ academicYearStartMonth: 6 });
+    await expect(service.assess('school-1', 'u', 'fs-1', { month: '2026-05' })).rejects.toThrow('2026-27 academic year');
+    await expect(service.assess('school-1', 'u', 'fs-1', { month: '2027-05' })).resolves.toMatchObject({ period: '2027-05' });
   });
 });
 

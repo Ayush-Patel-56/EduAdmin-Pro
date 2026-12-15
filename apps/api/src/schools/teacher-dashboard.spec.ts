@@ -18,7 +18,7 @@ describe('SchoolsService.teacherDashboard: assignments to grade', () => {
       faculty: { findUnique: vi.fn().mockResolvedValue({ id: 'f1', status, batchAssignments: [{ batchId: 'b1' }, { batchId: 'b2' }] }) },
       assignmentSubmission: { count: vi.fn().mockResolvedValue(4) },
       dailyReport: { findMany: vi.fn().mockResolvedValue([]) },
-      feedback: { findMany: vi.fn().mockResolvedValue([{ id: 'fb1', content: 'Great doubt sessions', createdAt: new Date('2026-10-18T05:00:00Z') }]) },
+      feedback: { findMany: vi.fn().mockResolvedValue([{ id: 'fb1', content: 'Great doubt sessions', feedbackDate: new Date('2026-10-10T00:00:00Z'), createdAt: new Date('2026-10-18T05:00:00Z') }]) },
       test: { count: vi.fn().mockResolvedValue(2) },
     };
     const schedule = { classesOn: vi.fn().mockResolvedValue([]) };
@@ -100,7 +100,7 @@ describe('SchoolsService.teacherDashboard: feedback from admin', () => {
       },
       faculty: { findUnique: vi.fn().mockResolvedValue({ id: 'f1', status, batchAssignments: [] }) },
       assignmentSubmission: { count: vi.fn() },
-      feedback: { findMany: vi.fn().mockResolvedValue([{ id: 'fb1', content: 'Great doubt sessions', createdAt: new Date('2026-10-18T05:00:00Z') }]) },
+      feedback: { findMany: vi.fn().mockResolvedValue([{ id: 'fb1', content: 'Great doubt sessions', feedbackDate: new Date('2026-10-10T00:00:00Z'), createdAt: new Date('2026-10-18T05:00:00Z') }]) },
       test: { count: vi.fn().mockResolvedValue(2) },
     };
     const service = new SchoolsService(prisma as unknown as PrismaService, {} as AccessService, {} as FilesService, { classesOn: vi.fn() } as unknown as ScheduleService);
@@ -110,7 +110,8 @@ describe('SchoolsService.teacherDashboard: feedback from admin', () => {
   it('shows the latest feedback sent to them or to all faculty, not dismissed ones', async () => {
     const { prisma, service } = build('ACTIVE');
     const out = await service.teacherDashboard({ userId: 'u1' } as never);
-    expect(out.adminFeedback).toEqual([{ id: 'fb1', message: 'Great doubt sessions', createdAt: '2026-10-18T05:00:00.000Z' }]);
+    // The day it was given, not the day the row was created (an imported sheet can say an earlier day).
+    expect(out.adminFeedback).toEqual([{ id: 'fb1', message: 'Great doubt sessions', date: '2026-10-10', createdAt: '2026-10-18T05:00:00.000Z' }]);
     const args = prisma.feedback.findMany.mock.calls[0][0];
     expect(args.where).toEqual({
       schoolId: 's1',
@@ -183,7 +184,7 @@ describe('dashboard announcements', () => {
     const service = new SchoolsService(prisma as unknown as PrismaService, {} as AccessService, {} as FilesService, {} as ScheduleService);
     const out = await service.teacherDashboard({ userId: 'u1' } as never);
     expect(out.announcements).toEqual([shown]);
-    expect(findFirst.mock.calls[0][0].include.school.include.announcements).toMatchObject({ orderBy: [{ date: 'desc' }, { createdAt: 'desc' }], take: 5 });
+    expect(findFirst.mock.calls[0][0].include.school.include.announcements).toMatchObject({ orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 5 });
   });
 
   it("the admin's card does the same", async () => {
@@ -193,6 +194,6 @@ describe('dashboard announcements', () => {
     const service = new SchoolsService(prisma as unknown as PrismaService, access as unknown as AccessService, {} as FilesService, { adminToday: vi.fn().mockResolvedValue([]) } as unknown as ScheduleService);
     const out = await service.dashboard({ userId: 'u1' } as never, 's1');
     expect(out.announcements).toEqual([shown]);
-    expect(findUniqueOrThrow.mock.calls[0][0].include.announcements).toMatchObject({ orderBy: [{ date: 'desc' }, { createdAt: 'desc' }], take: 5 });
+    expect(findUniqueOrThrow.mock.calls[0][0].include.announcements).toMatchObject({ orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 5 });
   });
 });

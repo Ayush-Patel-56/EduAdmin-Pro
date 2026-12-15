@@ -1,6 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { CircleCheck, CircleX, Loader2, Pencil, Printer, Trash2 } from 'lucide-react'
 import { ErrorBanner } from '@/components/ui/form'
+import { dash } from '@/features/portal/format'
 import { shortDay, type PtmNote } from './api'
 import { printPtmReport } from './ptmReport'
 
@@ -36,7 +37,7 @@ export function NoteCard({ note: n, editing = false, canChange = false, showTeac
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate font-bold text-slate-900">{n.student.fullName}</p>
-          <p className="mt-0.5 text-xs text-slate-400">{n.batch.name} · Roll No: {n.student.rollNumber || 'N/A'}</p>
+          <p className="mt-0.5 text-xs text-slate-400">{n.batch.name} · Roll {dash(n.student.rollNumber)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {n.parentAttended ? (

@@ -213,7 +213,7 @@ export class SchoolsService {
             where: receivedBy(school.id, faculty.id),
             orderBy: { createdAt: 'desc' },
             take: 3,
-            select: { id: true, content: true, createdAt: true },
+            select: { id: true, content: true, feedbackDate: true, createdAt: true },
           })
         : [],
       // Tests of their batches starting in the next 7 days.
@@ -255,7 +255,8 @@ export class SchoolsService {
         batch: c.batch.name,
         room: c.room,
       })),
-      adminFeedback: adminFeedback.map((f) => ({ id: f.id, message: f.content, createdAt: f.createdAt.toISOString() })),
+      // `date` is the day it was given (as the Feedback page shows it); an imported sheet keeps its own date.
+      adminFeedback: adminFeedback.map((f) => ({ id: f.id, message: f.content, date: toIsoDate(f.feedbackDate)!, createdAt: f.createdAt.toISOString() })),
     };
   }
 
@@ -630,9 +631,13 @@ async function uniqueSchoolCode(tx: Tx) {
   }
 }
 
-/** The dashboards' Announcements card: the five with the latest date (the day they are about). */
+/**
+ * The dashboards' Announcements card: the five posted most recently. Ordering by
+ * `date` (the day a notice is about) let one dated weeks ahead push today's news
+ * off the card; the card marks those as Upcoming instead.
+ */
 const LATEST_ANNOUNCEMENTS = {
-  orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+  orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
   take: 5,
   select: { id: true, category: true, customCategory: true, title: true, date: true, createdAt: true },
 } satisfies Prisma.School$announcementsArgs;

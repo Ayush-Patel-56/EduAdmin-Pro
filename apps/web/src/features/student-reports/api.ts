@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { formatDay } from '@/features/portal/format'
 
 export type Term = 'UNIT_TEST_1' | 'TERM_1' | 'MID_TERM' | 'TERM_2' | 'ANNUAL'
 export type Grade = 'A+' | 'A' | 'B+' | 'B' | 'C' | 'F'
@@ -291,7 +292,7 @@ export const pct = (v: number | null | undefined, digits = 1) => (v === null || 
 export const num = (v: number | null | undefined) => (v === null || v === undefined ? '—' : String(Number(v.toFixed(2))))
 
 /** "17 Oct 2026" for a YYYY-MM-DD day. */
-export const dayLabel = (d: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${d}T00:00:00Z`))
+export const dayLabel = formatDay
 
 export const fileSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'report'
 

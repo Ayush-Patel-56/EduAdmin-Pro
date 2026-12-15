@@ -234,7 +234,7 @@ function LogForm({ options, optionsError, editing, onDone, onCancel }: {
             Cancel
           </button>
         )}
-        <button type="submit" disabled={!canLog || busy} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-ink text-sm font-bold text-white transition hover:bg-ink-hover disabled:opacity-60">
+        <button type="submit" disabled={!canLog || busy} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ink sm:flex-1 text-sm font-bold text-white transition hover:bg-ink-hover disabled:opacity-60">
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} {editing ? 'Save Changes' : 'Submit Meeting Notes'}
         </button>
       </div>

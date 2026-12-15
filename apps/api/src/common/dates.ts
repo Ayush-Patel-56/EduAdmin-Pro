@@ -15,6 +15,27 @@ export function parseDate(value: string, label: string): Date {
 
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
+/** The earliest year a dated entry (announcement, meeting) can be about. */
+export const ENTRY_MIN_YEAR = 2000;
+/** How far ahead of today (in India) a dated entry can be. */
+export const ENTRY_MAX_YEARS_AHEAD = 5;
+
+/**
+ * A calendar date for an entry like an announcement or a meeting: back-dated
+ * entries are fine, but nothing before 2000 or more than 5 years ahead, which
+ * is almost always a typo in the year.
+ */
+export function withinEntryRange(date: Date, label: string, now = new Date()): Date {
+  const today = istToday(now);
+  const latest = new Date(Date.UTC(today.getUTCFullYear() + ENTRY_MAX_YEARS_AHEAD, today.getUTCMonth(), today.getUTCDate()));
+  if (date.getUTCFullYear() < ENTRY_MIN_YEAR) throw new BadRequestException(`${label} can't be before ${ENTRY_MIN_YEAR}`);
+  if (date > latest) throw new BadRequestException(`${label} can't be more than ${ENTRY_MAX_YEARS_AHEAD} years ahead`);
+  return date;
+}
+
+/** parseDate, then withinEntryRange. */
+export const parseEntryDate = (value: string, label: string, now = new Date()) => withinEntryRange(parseDate(value, label), label, now);
+
 /** Today's calendar date in India (UTC midnight of that date), for @db.Date columns. */
 export function istToday(now = new Date()): Date {
   const ist = new Date(now.getTime() + IST_OFFSET_MS);
@@ -33,6 +54,19 @@ export function istYearStart(now = new Date()): Date {
 export function formatIst(date: Date): string {
   const ist = new Date(date.getTime() + IST_OFFSET_MS);
   return `${ist.toISOString().slice(0, 16).replace('T', ' ')} IST`;
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** A calendar date (UTC midnight, as @db.Date columns load) as "1 Oct 2026", the way the web app writes days. */
+export function formatDayLabel(date: Date): string {
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()].slice(0, 3)} ${date.getUTCFullYear()}`;
+}
+
+/** A calendar date as "Thursday, 1 October 2026", for email headings. */
+export function formatLongDayLabel(date: Date): string {
+  return `${WEEKDAYS[date.getUTCDay()]}, ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
 /** A @db.Date column back to YYYY-MM-DD. */

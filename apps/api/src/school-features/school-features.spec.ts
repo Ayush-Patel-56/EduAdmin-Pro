@@ -103,3 +103,22 @@ describe('school feature controls', () => {
     });
   });
 });
+
+describe('UpdateSchoolFeaturesDto (#132)', () => {
+  const first = async (body: object) => {
+    const { plainToInstance } = await import('class-transformer');
+    const { validate } = await import('class-validator');
+    const { UpdateSchoolFeaturesDto } = await import('./school-features.dto.js');
+    const errors = await validate(plainToInstance(UpdateSchoolFeaturesDto, body));
+    // Like main.ts: the first message of the first field.
+    return errors.length ? Object.values(errors[0].constraints ?? {})[0] : null;
+  };
+
+  it('a body that is not a list of features says so first', async () => {
+    expect(await first({ disabled: 'FEES' })).toBe('disabled must be a list of features');
+    expect(await first({})).toBe('disabled must be a list of features');
+    expect(await first({ disabled: ['TELEPORT'] })).toBe('Unknown feature');
+    expect(await first({ disabled: ['FEES'] })).toBeNull();
+  });
+});
+

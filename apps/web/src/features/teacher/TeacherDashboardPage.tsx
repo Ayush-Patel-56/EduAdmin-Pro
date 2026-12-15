@@ -16,7 +16,7 @@ import {
 import { firstName } from '@/features/auth/types'
 import type { MouStatus } from '@/features/admin/useDashboard'
 import { AnnouncementList } from '@/features/portal/Announcements'
-import { formatDate, formatLongDate } from '@/features/portal/format'
+import { formatDay, formatLongDate } from '@/features/portal/format'
 import { SPECIAL_TYPE_LABELS } from '@/features/schedule/api'
 import { todayIst } from '@/lib/dates'
 import type { SchoolFeature } from '@/features/school-features/catalog'
@@ -50,7 +50,7 @@ export function TeacherDashboardPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Welcome back, {firstName(me)}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            {formatLongDate(today)} • You have {stats.todayClasses} class{stats.todayClasses === 1 ? '' : 'es'} today
+            {formatLongDate(today)} · You have {stats.todayClasses} class{stats.todayClasses === 1 ? '' : 'es'} today
           </p>
         </div>
         {on('DAILY_REPORTS') && (
@@ -58,7 +58,7 @@ export function TeacherDashboardPage() {
             to="/teacher/daily-report"
             className="flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-hover"
           >
-            <Plus className="size-4" /> Add Class Note
+            <Plus className="size-4" /> New Daily Report
           </Link>
         )}
       </div>
@@ -131,7 +131,7 @@ export function TeacherDashboardPage() {
                 {dashboard.adminFeedback.map((f) => (
                   <li key={f.id} className="rounded-lg border border-slate-100 p-2.5 text-xs text-slate-700">
                     {f.message}
-                    <time className="mt-1 block text-[10px] text-slate-400">{formatDate(f.createdAt)}</time>
+                    <time dateTime={f.date} className="mt-1 block text-[10px] text-slate-400">{formatDay(f.date)}</time>
                   </li>
                 ))}
               </ul>
@@ -231,7 +231,7 @@ function TodaySchedule({ rows, attendance }: { rows: TeacherDashboard['todaySche
               )}
             </p>
             <p className="mt-1 text-base font-bold text-slate-900">{r.className}</p>
-            <p className="mt-1 text-xs text-slate-500">{[r.batch, r.subject !== r.className ? r.subject : null, r.room].filter(Boolean).join(' • ')}</p>
+            <p className="mt-1 text-xs text-slate-500">{[r.batch, r.subject !== r.className ? r.subject : null, r.room].filter(Boolean).join(' · ')}</p>
           </div>
           {attendance && (
             <Link

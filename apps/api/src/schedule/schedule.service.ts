@@ -26,7 +26,7 @@ type Db = Prisma.TransactionClient;
 
 const people = {
   faculty: { select: { id: true, name: true, email: true } },
-  batch: { select: { id: true, name: true, program: { select: { id: true, name: true } } } },
+  batch: { select: { id: true, name: true, startDate: true, endDate: true, program: { select: { id: true, name: true } } } },
   _count: { select: { occurrences: true } },
 } as const;
 
@@ -95,7 +95,7 @@ export class ScheduleService {
   async adminSlots(schoolId: string, query: ScheduleQuery) {
     const rows = await this.prisma.scheduleSlot.findMany({
       where: { schoolId, ...batchFilter(query) },
-      orderBy: [{ dayOfWeek: 'asc' }, { startMinute: 'asc' }],
+      orderBy: [{ dayOfWeek: 'asc' }, { startMinute: 'asc' }, { id: 'asc' }],
       include: people,
     });
     return rows.map(toSlot);
@@ -110,7 +110,7 @@ export class ScheduleService {
         date: query.past ? { gte: new Date(today.getTime() - 60 * DAY_MS), lt: today } : { gte: today },
         ...batchFilter(query),
       },
-      orderBy: [{ date: query.past ? 'desc' : 'asc' }, { startMinute: 'asc' }],
+      orderBy: [{ date: query.past ? 'desc' : 'asc' }, { startMinute: 'asc' }, { id: 'asc' }],
       include: people,
       take: 500,
     });
@@ -179,7 +179,7 @@ export class ScheduleService {
     const [slots, specials] = await Promise.all([
       this.prisma.scheduleSlot.findMany({
         where: { schoolId: scope.schoolId, facultyId: scope.facultyId, batchId: { in: scope.batchIds } },
-        orderBy: [{ dayOfWeek: 'asc' }, { startMinute: 'asc' }],
+        orderBy: [{ dayOfWeek: 'asc' }, { startMinute: 'asc' }, { id: 'asc' }],
         include: people,
       }),
       this.prisma.specialClass.findMany({
@@ -189,7 +189,7 @@ export class ScheduleService {
           batchId: { in: scope.batchIds },
           OR: [{ facultyId: scope.facultyId }, { facultyId: null }],
         },
-        orderBy: [{ date: 'asc' }, { startMinute: 'asc' }],
+        orderBy: [{ date: 'asc' }, { startMinute: 'asc' }, { id: 'asc' }],
         include: people,
         take: 200,
       }),
@@ -650,6 +650,13 @@ function specialInput(dto: TeacherSpecialClassDto, facultyId: string | null): Sp
   };
 }
 
+/** The earlier of two optional end dates (null means no end). */
+function earliest(a: Date | null, b: Date | null) {
+  if (!a) return b;
+  if (!b) return a;
+  return a < b ? a : b;
+}
+
 function toSlot(s: SlotRow) {
   return {
     id: s.id,
@@ -662,6 +669,10 @@ function toSlot(s: SlotRow) {
     room: s.room,
     effectiveFrom: toIsoDate(s.effectiveFrom)!,
     effectiveTo: toIsoDate(s.effectiveTo),
+    // When the slot really runs: from the later of its start and the batch start, to
+    // the earlier of its end and the batch end (classes are only made while the batch runs).
+    runsFrom: toIsoDate(s.batch.startDate > s.effectiveFrom ? s.batch.startDate : s.effectiveFrom)!,
+    runsTo: toIsoDate(earliest(s.effectiveTo, s.batch.endDate)),
     active: s.active,
     faculty: s.faculty,
     batch: { id: s.batch.id, name: s.batch.name },

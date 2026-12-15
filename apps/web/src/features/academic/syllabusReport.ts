@@ -1,5 +1,6 @@
 import cssHref from './syllabusReport.css?url'
 import { STATUS_LABELS, type SyllabusItem } from './api'
+import { formatDateTime } from '@/features/portal/format'
 
 type Report = { schoolName: string; program: string; batch: string; subject: string; items: SyllabusItem[] }
 
@@ -10,7 +11,7 @@ const escape = (text: string | number | null) =>
 export function reportHtml({ schoolName, program, batch, subject, items }: Report, cssUrl: string) {
   const bySubject = new Map<string, SyllabusItem[]>()
   for (const item of items) bySubject.set(item.subject, [...(bySubject.get(item.subject) ?? []), item])
-  const generated = new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+  const generated = formatDateTime(new Date().toISOString())
 
   const sections = [...bySubject.entries()]
     .map(([name, rows]) => {

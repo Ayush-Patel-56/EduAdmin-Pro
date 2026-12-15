@@ -11,6 +11,7 @@ import { AdminLayout } from '@/features/admin/AdminLayout'
 import { DashboardPage } from '@/features/admin/DashboardPage'
 import { adminExtraSections, adminNav, legacyAdminTarget } from '@/features/admin/nav'
 import { NotFoundPage } from '@/features/legal/NotFoundPage'
+import { PortalNotFound } from '@/features/portal/PortalNotFound'
 import { RouteError } from '@/features/portal/RouteError'
 import { SectionPlaceholder } from '@/features/portal/SectionPlaceholder'
 import { FeatureRoute } from '@/features/school-features/FeatureRoute'
@@ -175,6 +176,7 @@ export const routes: RouteObject[] = [
             path: n.path,
             element: <FeatureRoute portal="admin" path={n.path}>{adminPages[n.path] ?? <SectionPlaceholder title={n.label} />}</FeatureRoute>,
           })),
+          { path: '*', element: <PortalNotFound home="/management" /> },
         ],
       },
       { path: '/dashboard/*', element: <LegacyAdminRedirect /> },
@@ -192,6 +194,7 @@ export const routes: RouteObject[] = [
             path: from,
             element: <Navigate to={`/teacher/${to}`} replace />,
           })),
+          { path: '*', element: <PortalNotFound home="/teacher" /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

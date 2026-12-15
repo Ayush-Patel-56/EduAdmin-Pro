@@ -44,6 +44,9 @@ export function FeedbackPage() {
   const [dialog, setDialog] = useState<'send' | 'import' | 'links' | null>(null)
   const data = feedback.data
   const setView = (view: AdminFilters['view'], status: AdminFilters['status'] = '') => setFilters((f) => ({ ...f, view, status }))
+  // Management → Teacher entries are management's own messages: nothing to review, so
+  // that tab lists them as sent or withdrawn (dismissed) instead of pending or actioned.
+  const sentTab = filters.direction === 'MANAGEMENT_TO_TEACHER'
 
   return (
     <>
@@ -79,18 +82,31 @@ export function FeedbackPage() {
             {data?.kpis.averageRating ?? '—'} <Star className="size-5 fill-amber-400 text-amber-400" aria-hidden />
           </span>
         </Kpi>
-        <Kpi label="Pending Review" active={filters.view === 'pending'} tone="amber" onClick={() => setView('pending')}>
-          <span className="text-amber-500">{data?.kpis.pending ?? '–'}</span>
-        </Kpi>
-        <Kpi label="Actioned" active={filters.view === 'closed' && filters.status === 'ACTIONED'} tone="emerald" onClick={() => setView('closed', 'ACTIONED')}>
-          <span className="text-emerald-600">{data?.kpis.actioned ?? '–'}</span>
-        </Kpi>
+        {sentTab ? (
+          <>
+            <Kpi label="Sent to Teachers" active={filters.view === 'pending'} tone="amber" onClick={() => setView('pending')}>
+              <span className="text-amber-500">{data?.counts.pending ?? '...'}</span>
+            </Kpi>
+            <Kpi label="Withdrawn" active={filters.view === 'closed'} tone="emerald" onClick={() => setView('closed')}>
+              <span className="text-emerald-600">{data?.counts.closed ?? '...'}</span>
+            </Kpi>
+          </>
+        ) : (
+          <>
+            <Kpi label="Pending Review" active={filters.view === 'pending'} tone="amber" onClick={() => setView('pending')}>
+              <span className="text-amber-500">{data?.kpis.pending ?? '–'}</span>
+            </Kpi>
+            <Kpi label="Actioned" active={filters.view === 'closed' && filters.status === 'ACTIONED'} tone="emerald" onClick={() => setView('closed', 'ACTIONED')}>
+              <span className="text-emerald-600">{data?.kpis.actioned ?? '–'}</span>
+            </Kpi>
+          </>
+        )}
       </div>
 
       <div className="mt-8 flex flex-col gap-3 border-b border-slate-200 md:flex-row md:items-end md:gap-6">
         <div role="tablist" aria-label="Review state" className="mb-3 inline-flex self-start rounded-xl border border-slate-200 bg-slate-100 p-1">
-          <SegButton active={filters.view === 'pending'} onClick={() => setView('pending')}>Pending</SegButton>
-          <SegButton active={filters.view === 'closed'} onClick={() => setView('closed')}>Actioned ({data?.counts.closed ?? 0})</SegButton>
+          <SegButton active={filters.view === 'pending'} onClick={() => setView('pending')}>{sentTab ? 'Sent' : 'Pending'}</SegButton>
+          <SegButton active={filters.view === 'closed'} onClick={() => setView('closed')}>{sentTab ? 'Withdrawn' : 'Actioned'} ({data?.counts.closed ?? 0})</SegButton>
         </div>
         <div role="tablist" aria-label="Direction" className="-mb-px flex gap-6 overflow-x-auto">
           {DIRECTIONS.map((d) => (
@@ -99,7 +115,7 @@ export function FeedbackPage() {
               type="button"
               role="tab"
               aria-selected={filters.direction === d.key}
-              onClick={() => setFilters((f) => ({ ...f, direction: d.key }))}
+              onClick={() => setFilters((f) => ({ ...f, direction: d.key, status: '' }))}
               className={`shrink-0 border-b-2 px-1 pb-3 text-sm font-semibold whitespace-nowrap transition ${filters.direction === d.key ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
             >
               {d.label}
@@ -166,6 +182,8 @@ function FeedbackList({ data, loading, filters, schoolId, onChanged }: { data: A
   if (data.items.length === 0) {
     const message = filters.q
       ? `No feedback matches “${filters.q}”.`
+      : filters.direction === 'MANAGEMENT_TO_TEACHER'
+        ? filters.view === 'pending' ? 'No feedback sent to teachers yet.' : 'No withdrawn feedback.'
       : filters.view === 'pending'
         ? 'No pending feedback — all caught up!'
         : filters.status === 'ACTIONED'
@@ -184,7 +202,9 @@ function FeedbackList({ data, loading, filters, schoolId, onChanged }: { data: A
 function FeedbackCard({ feedback: f, schoolId, onChanged }: { feedback: Feedback; schoolId: string; onChanged: () => Promise<unknown> }) {
   const [busy, setBusy] = useState<FeedbackStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const closed = f.status === 'ACTIONED' || f.status === 'DISMISSED'
+  // Management's own messages only have Dismiss (withdraw it from teachers) and Reopen.
+  const toTeacher = f.direction === 'MANAGEMENT_TO_TEACHER'
+  const closed = toTeacher ? f.status === 'DISMISSED' : f.status === 'ACTIONED' || f.status === 'DISMISSED'
   async function move(status: FeedbackStatus) {
     setBusy(status)
     setError(null)
@@ -197,7 +217,6 @@ function FeedbackCard({ feedback: f, schoolId, onChanged }: { feedback: Feedback
       setBusy(null)
     }
   }
-  const toTeacher = f.direction === 'MANAGEMENT_TO_TEACHER'
   const badge = f.student
     ? 'border-amber-200 bg-amber-50 text-amber-700'
     : toTeacher
@@ -242,14 +261,16 @@ function FeedbackCard({ feedback: f, schoolId, onChanged }: { feedback: Feedback
               <button type="button" onClick={() => void move('DISMISSED')} disabled={!!busy} className="h-9 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-60">
                 {busy === 'DISMISSED' ? 'Dismissing…' : 'Dismiss'}
               </button>
-              {f.status === 'SUBMITTED' && (
+              {!toTeacher && f.status === 'SUBMITTED' && (
                 <button type="button" onClick={() => void move('REVIEWED')} disabled={!!busy} className="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">
                   {busy === 'REVIEWED' ? 'Saving…' : 'Mark Reviewed'}
                 </button>
               )}
-              <button type="button" onClick={() => void move('ACTIONED')} disabled={!!busy} className="h-9 rounded-lg bg-ink px-3.5 text-sm font-semibold text-white hover:bg-ink-hover disabled:opacity-60">
-                {busy === 'ACTIONED' ? 'Saving…' : 'Mark Actioned'}
-              </button>
+              {!toTeacher && (
+                <button type="button" onClick={() => void move('ACTIONED')} disabled={!!busy} className="h-9 rounded-lg bg-ink px-3.5 text-sm font-semibold text-white hover:bg-ink-hover disabled:opacity-60">
+                  {busy === 'ACTIONED' ? 'Saving…' : 'Mark Actioned'}
+                </button>
+              )}
             </>
           )}
         </div>

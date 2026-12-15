@@ -6,6 +6,7 @@ import {
   COUNSELING_STATUS_LABELS,
   COUNSELING_TYPE_LABELS,
   formatTime,
+  OVERDUE_STYLE,
   STATUS_STYLE,
   useInvalidateCounseling,
   useTeacherSessions,
@@ -73,6 +74,7 @@ export function CounselingLogPage() {
                     {s.student.fullName}
                     <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">{COUNSELING_TYPE_LABELS[s.type]}</span>
                     <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${STATUS_STYLE[s.status]}`}>{COUNSELING_STATUS_LABELS[s.status]}</span>
+                    {s.overdue && <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${OVERDUE_STYLE}`}>Overdue</span>}
                   </p>
                   <p className="text-xs text-slate-500">{formatDay(s.date)} · {formatTime(s.time)} · {s.durationMinutes} min{s.nextSessionDate && ` · next on ${formatDay(s.nextSessionDate)}`}</p>
                   {s.notes && <p className="mt-2 text-sm whitespace-pre-line text-slate-700">{s.notes}</p>}

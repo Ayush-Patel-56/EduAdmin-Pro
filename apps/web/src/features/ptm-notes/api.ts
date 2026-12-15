@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { ALL } from '@/features/academic/filters'
+import { dash, formatDay } from '@/features/portal/format'
 
 export type PtmNote = {
   id: string
@@ -143,8 +144,7 @@ export function ptmProblem(f: PtmForm, today: string, kept?: { studentId: string
 }
 
 /** "18 Oct 2026" for a YYYY-MM-DD day. */
-export const shortDay = (isoDate: string) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${isoDate}T00:00:00Z`))
+export const shortDay = formatDay
 
-/** "Ayush Patel (RN-12)" or "Ayush Patel (N/A)", as the student picker shows them. */
-export const studentLabel = (s: { fullName: string; rollNumber: string | null }) => `${s.fullName} (${s.rollNumber || 'N/A'})`
+/** "Ayush Patel (RN-12)", or the empty placeholder for a missing roll number, as the student picker shows them. */
+export const studentLabel = (s: { fullName: string; rollNumber: string | null }) => `${s.fullName} (${dash(s.rollNumber)})`

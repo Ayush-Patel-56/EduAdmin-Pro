@@ -6,6 +6,7 @@ import { todayIst } from '@/lib/dates'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
 import { inputClass, textareaClass } from '@/components/ui/formStyles'
 import { Select } from '@/components/ui/Select'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { STATUS_LABELS, useSyllabus } from '@/features/academic/api'
 import {
   dateTimeIst,
@@ -199,7 +200,7 @@ function DailyClassReport() {
               Cancel
             </button>
           )}
-          <button type="submit" disabled={!canSubmit || busy} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink text-sm font-bold text-white transition hover:bg-ink-hover disabled:opacity-60">
+          <button type="submit" disabled={!canSubmit || busy} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-ink sm:flex-1 text-sm font-bold text-white transition hover:bg-ink-hover disabled:opacity-60">
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             {editing ? 'Save Changes' : 'Submit Daily Report'}
           </button>
@@ -215,7 +216,7 @@ function DailyClassReport() {
         ) : mine.data.length === 0 ? (
           <p className="px-6 py-10 text-center text-sm text-slate-400">No submissions yet. Submit your first report above.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <ScrollFade>
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
                 <tr className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">
@@ -271,7 +272,7 @@ function DailyClassReport() {
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollFade>
         )}
       </section>
 

@@ -1,11 +1,11 @@
 import { downloadFile, toCsv } from '@/lib/spreadsheet'
+import { formatDateTime } from '@/features/portal/format'
 import { BAND_LABELS, DIFFICULTY_LABELS, TYPE_LABELS, fileSlug, type StudentReport } from './api'
 
 type Cell = string | number | null
 type Section = { name: string; header: string[]; rows: Cell[][] }
 
-const generated = (iso: string) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)) + ' IST'
+const generated = (iso: string) => `${formatDateTime(iso)} IST`
 const v = (n: number | null | undefined) => (n === null || n === undefined ? null : Number(n.toFixed(2)))
 
 /**

@@ -44,6 +44,9 @@ export type Slot = {
   room: string | null
   effectiveFrom: string
   effectiveTo: string | null
+  /** When it really runs: the slot's dates clamped to its batch's start and end. */
+  runsFrom: string
+  runsTo: string | null
   active: boolean
   faculty: Person
   batch: { id: string; name: string }

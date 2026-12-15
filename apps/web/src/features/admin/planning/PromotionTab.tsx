@@ -4,7 +4,7 @@ import { CircleCheck, CircleX, Loader2, RefreshCw } from 'lucide-react'
 import { api } from '@/lib/api'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
 import { btnPrimary, btnSecondary } from '@/components/ui/formStyles'
-import { formatDate } from '@/features/portal/format'
+import { formatClock, formatDate } from '@/features/portal/format'
 import { useAdminContext } from '../adminContext'
 
 type Overview = {
@@ -38,7 +38,7 @@ export function PromotionTab() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-slate-500">
           Checked automatically once a day. You can also check on demand.
-          {data && <span className="ml-1 text-xs text-slate-400">Last checked {new Date(data.checkedAt).toLocaleTimeString()}.</span>}
+          {data && <span className="ml-1 text-xs text-slate-400">Last checked {formatClock(data.checkedAt)} IST.</span>}
         </p>
         <button type="button" onClick={() => refetch()} disabled={isFetching} className={btnSecondary}>
           <RefreshCw className={`size-4 ${isFetching ? 'animate-spin' : ''}`} /> Check for promotion now

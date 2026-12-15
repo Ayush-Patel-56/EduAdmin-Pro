@@ -138,7 +138,8 @@ describe('FeedbackService: admin', () => {
       { stars: 1, count: 0 },
     ]);
     const list = prisma.feedback.findMany.mock.calls[0][0];
-    expect(list.where).toEqual({ schoolId: 'school-1', direction: STAFF, status: { in: ['SUBMITTED', 'REVIEWED'] } });
+    // Management's own messages to teachers have nothing to review, so Pending leaves them out.
+    expect(list.where).toEqual({ schoolId: 'school-1', direction: 'TEACHER_TO_MANAGEMENT', status: { in: ['SUBMITTED', 'REVIEWED'] } });
     expect(list.take).toBe(FEEDBACK_LIST_LIMIT);
     // This month counts by the day it was given (1 Oct onwards, India).
     expect(prisma.feedback.count.mock.calls[1][0].where).toEqual({ schoolId: 'school-1', direction: STAFF, feedbackDate: { gte: d('2026-10-01') } });
@@ -156,6 +157,28 @@ describe('FeedbackService: admin', () => {
     expect(prisma.feedback.groupBy.mock.calls[0][0].where).toEqual({ ...scope, status: { not: 'DISMISSED' } });
     expect(prisma.feedback.groupBy.mock.calls[1][0].where).toEqual(scope);
     expect(prisma.feedback.findMany.mock.calls[1][0].where).toEqual({ ...scope, status: { not: 'DISMISSED' }, feedbackDate: { gte: d('2026-09-19') } });
+  });
+
+  it("management's messages to teachers stay out of Pending and its count; their tab lists them as sent or withdrawn (#112)", async () => {
+    const { service, prisma } = build();
+    const byStatus = [
+      { direction: 'TEACHER_TO_MANAGEMENT', status: 'SUBMITTED', _count: { _all: 2 } },
+      { direction: 'MANAGEMENT_TO_TEACHER', status: 'SUBMITTED', _count: { _all: 5 } },
+      { direction: 'MANAGEMENT_TO_TEACHER', status: 'DISMISSED', _count: { _all: 1 } },
+    ];
+    prisma.feedback.groupBy.mockResolvedValueOnce([]).mockResolvedValueOnce(byStatus);
+    const all = await service.adminList('school-1', {});
+    expect(all.kpis.pending).toBe(2);
+    expect(all.counts).toEqual({ pending: 2, closed: 1 });
+
+    // The tab's own scope: only Management → Teacher rows come back.
+    prisma.feedback.groupBy.mockResolvedValueOnce([]).mockResolvedValueOnce(byStatus.filter((b) => b.direction === 'MANAGEMENT_TO_TEACHER'));
+    const sent = await service.adminList('school-1', { direction: 'MANAGEMENT_TO_TEACHER' });
+    expect(sent.counts).toEqual({ pending: 5, closed: 1 });
+    await service.adminList('school-1', { direction: 'MANAGEMENT_TO_TEACHER', view: 'closed' });
+    const where = (n: number) => prisma.feedback.findMany.mock.calls[n * 2][0].where;
+    expect(where(1)).toMatchObject({ direction: 'MANAGEMENT_TO_TEACHER', status: { not: 'DISMISSED' } });
+    expect(where(2)).toMatchObject({ direction: 'MANAGEMENT_TO_TEACHER', status: 'DISMISSED' });
   });
 
   it('no feedback: average rating is empty rather than 0', async () => {
@@ -249,7 +272,9 @@ describe('FeedbackService: student feedback for admins', () => {
       ...prisma.feedback.groupBy.mock.calls.map((c) => c[0].where),
     ];
     expect(wheres).toHaveLength(6); // list total, list, this month, ratings, statuses, keywords
-    for (const where of wheres) expect(where).toMatchObject({ schoolId: 'school-1', direction: STAFF });
+    // Pending lists only Teacher → Management (#112); nothing reads student feedback.
+    for (const where of wheres) expect([STAFF, 'TEACHER_TO_MANAGEMENT']).toContainEqual(where.direction);
+    for (const where of wheres) expect(where.schoolId).toBe('school-1');
 
     prisma.feedback.count.mockClear();
     prisma.feedback.groupBy.mockClear();

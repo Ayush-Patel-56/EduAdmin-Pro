@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { parseDate, toIsoDate } from '../common/dates.js';
+import { parseEntryDate, toIsoDate } from '../common/dates.js';
 import { likeEscape } from '../common/like-escape.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -184,8 +184,8 @@ export class MeetingsService {
 }
 
 function meetingData(dto: MeetingDto) {
-  const date = parseDate(dto.date, 'Date');
-  const next = dto.nextMeetingDate ? parseDate(dto.nextMeetingDate, 'Next meeting date') : null;
+  const date = parseEntryDate(dto.date, 'Date');
+  const next = dto.nextMeetingDate ? parseEntryDate(dto.nextMeetingDate, 'Next meeting date') : null;
   if (next && next < date) throw new BadRequestException("The next meeting can't be before this one");
   return {
     title: dto.title,
@@ -205,7 +205,7 @@ function agendaData(dto: AgendaItemDto) {
     discussion: dto.discussion ?? null,
     action: dto.action ?? null,
     responsible: dto.responsible ?? null,
-    targetDate: dto.targetDate ? parseDate(dto.targetDate, 'Target date') : null,
+    targetDate: dto.targetDate ? parseEntryDate(dto.targetDate, 'Target date') : null,
     communicatedTo: dto.communicatedTo ?? null,
     communicatedBy: dto.communicatedBy ?? null,
     priority: dto.priority,

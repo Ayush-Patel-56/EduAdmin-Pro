@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Filter, GraduationCap, Loader2, Pencil, Plus, Repeat, Sparkles, Trash2, Users } from 'lucide-react'
 import { api } from '@/lib/api'
 import { ConfirmDialog, ErrorBanner } from '@/components/ui/form'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { ALL } from '@/features/academic/filters'
 import { formatDay } from '@/features/portal/format'
 import {
@@ -111,7 +112,7 @@ function ClassSchedules() {
                 <td className="px-5 py-3 whitespace-nowrap">{s.batch.name}<span className="block text-xs text-slate-400">{s.program.name}</span></td>
                 <td className="px-5 py-3"><span className="whitespace-nowrap">{s.faculty.name}</span>{s.faculty.email && <span className="block max-w-44 truncate text-xs text-slate-400" title={s.faculty.email}>{s.faculty.email}</span>}</td>
                 <td className="px-5 py-3">{s.room ?? '—'}</td>
-                <td className="px-5 py-3 text-xs whitespace-nowrap">{formatDay(s.effectiveFrom)} – {s.effectiveTo ? formatDay(s.effectiveTo) : 'ongoing'}</td>
+                <td className="px-5 py-3 text-xs whitespace-nowrap">{formatDay(s.runsFrom)} to {s.runsTo ? formatDay(s.runsTo) : 'ongoing'}</td>
                 <td className="px-5 py-3">
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${s.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{s.active ? 'Active' : 'Inactive'}</span>
                 </td>
@@ -147,12 +148,12 @@ function ClassSchedules() {
               <tr key={c.id} className="border-t border-slate-100 text-sm text-slate-700">
                 <td className="px-5 py-3 whitespace-nowrap">
                   <span className="font-semibold text-slate-900">{formatDay(c.date)}</span>
-                  <span className="block text-xs text-slate-500">{c.time}{c.room ? ` • ${c.room}` : ''}</span>
+                  <span className="block text-xs text-slate-500">{c.time}{c.room ? ` · ${c.room}` : ''}</span>
                 </td>
                 <td className="px-5 py-3"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${SPECIAL_TYPE_STYLE[c.type]}`}>{SPECIAL_TYPE_LABELS[c.type]}</span></td>
                 <td className="px-5 py-3">
                   <span className="font-semibold text-slate-900">{c.title}</span>
-                  <span className="block text-xs text-slate-500">{[c.batch.name, c.subject].filter(Boolean).join(' • ')}</span>
+                  <span className="block text-xs text-slate-500">{[c.batch.name, c.subject].filter(Boolean).join(' · ')}</span>
                 </td>
                 <td className="px-5 py-3">
                   {c.faculty ? <>{c.faculty.name}{c.faculty.email && <span className="block text-xs text-slate-400">{c.faculty.email}</span>}</> : <span className="text-slate-400 italic">Not set</span>}
@@ -214,7 +215,7 @@ function Header({ icon, title, subtitle, action, onAction, extra }: { icon: Reac
 
 function Table({ headers, children }: { headers: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
+    <ScrollFade>
       <table className="w-full min-w-[820px] text-left">
         <thead>
           <tr className="bg-slate-50/60">
@@ -223,7 +224,7 @@ function Table({ headers, children }: { headers: string[]; children: ReactNode }
         </thead>
         <tbody>{children}</tbody>
       </table>
-    </div>
+    </ScrollFade>
   )
 }
 

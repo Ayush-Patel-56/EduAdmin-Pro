@@ -132,7 +132,7 @@ describe('DailyReportsService: faculty', () => {
     await expect(service.submit(scope(), dto({ date: '2020-01-01' }))).rejects.toEqual(new BadRequestException('This batch started on 1 Apr 2026; pick a day from then'));
     await expect(service.submit(scope(), dto({ date: '2026-04-01' }))).resolves.toEqual({ id: 'r1', late: false });
     prisma.$queryRaw.mockResolvedValueOnce([{ startDate: d('2026-04-01'), endDate: d('2026-09-30') }]);
-    await expect(service.submit(scope(), dto({ date: '2026-10-01' }))).rejects.toThrow('This batch ended on 30 Sept 2026; pick a day up to then');
+    await expect(service.submit(scope(), dto({ date: '2026-10-01' }))).rejects.toThrow('This batch ended on 30 Sep 2026; pick a day up to then');
     await expect(service.update(scope(), 'r1', dto({ date: '2026-03-31' }))).rejects.toThrow('This batch started on 1 Apr 2026');
     expect(prisma.dailyReport.updateMany).not.toHaveBeenCalled();
   });
@@ -420,3 +420,30 @@ describe('DailyReportDto', () => {
     expect(out.chapter).toBeNull();
   });
 });
+
+describe('DailyReportsService: subject must be one the form offers (#108)', () => {
+  it('accepts the teacher profile subjects, their timetable subjects and General, in any case', async () => {
+    const { service, prisma } = build();
+    for (const subject of ['Physics', 'mathematics', 'Chemistry', 'Doubt Solving', 'General']) {
+      await expect(service.submit(scope(), dto({ subject }))).resolves.toEqual({ id: 'r1', late: false });
+    }
+    expect(prisma.dailyReport.create).toHaveBeenCalledTimes(5);
+  });
+
+  it('refuses a subject the teacher does not teach, on submit and on edit', async () => {
+    const { service, prisma } = build();
+    await expect(service.submit(scope(), dto({ subject: 'History' }))).rejects.toEqual(new BadRequestException('Pick one of your subjects, or General'));
+    expect(prisma.dailyReport.create).not.toHaveBeenCalled();
+    prisma.dailyReport.findFirst.mockResolvedValueOnce({ batchId: 'b1', reportDate: d('2026-10-18'), submittedAt: NOW, subject: 'Physics' });
+    await expect(service.update(scope(), 'r1', dto({ subject: 'History' }))).rejects.toThrow('Pick one of your subjects, or General');
+    expect(prisma.dailyReport.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('an older report keeps its current subject on edit, even if it is no longer on the list', async () => {
+    const { service, prisma } = build();
+    prisma.dailyReport.findFirst.mockResolvedValueOnce({ batchId: 'b1', reportDate: d('2026-10-18'), submittedAt: NOW, subject: 'History' });
+    await expect(service.update(scope(), 'r1', dto({ subject: 'History' }))).resolves.toMatchObject({ id: 'r1' });
+    expect(prisma.dailyReport.updateMany).toHaveBeenCalledTimes(1);
+  });
+});
+

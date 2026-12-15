@@ -76,12 +76,13 @@ export class CounselingService {
     const page = query.page ?? 1;
     const now = new Date();
     const weekStart = istWeekStart(now);
-    const [total, rows, thisWeek, lastWeek, upcoming, noShows, flagged] = await Promise.all([
+    const [total, rows, thisWeek, lastWeek, upcoming, overdue, noShows, flagged] = await Promise.all([
       this.prisma.counselingSession.count({ where }),
       this.prisma.counselingSession.findMany({
         where,
         include: sessionInclude,
-        orderBy: { scheduledAt: 'desc' },
+        // The id breaks ties, so a page never repeats or skips sessions at the same time.
+        orderBy: [{ scheduledAt: 'desc' }, { id: 'asc' }],
         skip: (page - 1) * PAGE_SIZE,
         take: PAGE_SIZE,
       }),
@@ -89,6 +90,10 @@ export class CounselingService {
       this.countBetween(schoolId, new Date(weekStart.getTime() - WEEK_MS), weekStart),
       this.prisma.counselingSession.count({
         where: { schoolId, status: 'SCHEDULED', scheduledAt: { gte: now } },
+      }),
+      // Still Scheduled after its time: nobody marked it Completed, No-Show or Cancelled.
+      this.prisma.counselingSession.count({
+        where: { schoolId, status: 'SCHEDULED', scheduledAt: { lt: now } },
       }),
       this.prisma.counselingSession.count({
         where: { schoolId, status: 'NO_SHOW', scheduledAt: { gte: istMonthStart(now) } },
@@ -104,13 +109,14 @@ export class CounselingService {
         sessionsThisWeek: thisWeek,
         sessionsLastWeek: lastWeek,
         upcoming,
+        overdue,
         noShowsThisMonth: noShows,
         studentsFlagged: flagged.length,
       },
       total,
       page,
       pageSize: PAGE_SIZE,
-      items: rows.map(toSession),
+      items: rows.map((s) => toSession(s, now)),
     };
   }
 
@@ -181,10 +187,11 @@ export class CounselingService {
         ...filters(query, false),
       },
       include: sessionInclude,
-      orderBy: { scheduledAt: 'desc' },
+      orderBy: [{ scheduledAt: 'desc' }, { id: 'asc' }],
       take: 200,
     });
-    return rows.map(toSession);
+    const now = new Date();
+    return rows.map((s) => toSession(s, now));
   }
 
   /** A teacher logs a session they held (or will hold) with a student they can see. */
@@ -344,7 +351,11 @@ function sessionData(dto: SessionFields) {
   };
 }
 
-function toSession(s: SessionRow) {
+/**
+ * `overdue` is worked out when the list is read: still Scheduled after its time.
+ * The stored status stays as the counselor left it.
+ */
+function toSession(s: SessionRow, now: Date) {
   const [date, time] = istParts(s.scheduledAt);
   return {
     id: s.id,
@@ -358,6 +369,7 @@ function toSession(s: SessionRow) {
     counselor: { key: counselorKey(s), name: s.counselorName },
     type: s.type,
     status: s.status,
+    overdue: s.status === 'SCHEDULED' && s.scheduledAt < now,
     scheduledAt: s.scheduledAt.toISOString(),
     date,
     time,

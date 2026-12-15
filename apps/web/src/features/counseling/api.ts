@@ -1,6 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 
+/** The shared 12 hour clock formatter ("2:05 PM"), kept under this import for the counseling pages. */
+export { formatTime } from '@/features/portal/format'
+
 export type CounselingType = 'ACADEMIC' | 'CAREER' | 'PERSONAL' | 'DISCIPLINARY' | 'PARENT_MEETING'
 export type CounselingStatus = 'SCHEDULED' | 'COMPLETED' | 'NO_SHOW' | 'CANCELLED'
 
@@ -17,6 +20,9 @@ export const COUNSELING_STATUS_LABELS: Record<CounselingStatus, string> = {
   NO_SHOW: 'No-Show',
   CANCELLED: 'Cancelled',
 }
+/** The badge for a session still Scheduled after its time. */
+export const OVERDUE_STYLE = 'bg-orange-50 text-orange-700'
+
 export const STATUS_STYLE: Record<CounselingStatus, string> = {
   SCHEDULED: 'bg-blue-50 text-blue-700',
   COMPLETED: 'bg-emerald-50 text-emerald-700',
@@ -30,6 +36,8 @@ export type Session = {
   counselor: { key: string | null; name: string }
   type: CounselingType
   status: CounselingStatus
+  /** Still Scheduled after its time (worked out by the server; the stored status is unchanged). */
+  overdue: boolean
   scheduledAt: string
   date: string
   time: string
@@ -41,7 +49,7 @@ export type Session = {
 }
 
 export type Registry = {
-  kpis: { sessionsThisWeek: number; sessionsLastWeek: number; upcoming: number; noShowsThisMonth: number; studentsFlagged: number }
+  kpis: { sessionsThisWeek: number; sessionsLastWeek: number; upcoming: number; overdue: number; noShowsThisMonth: number; studentsFlagged: number }
   total: number
   page: number
   pageSize: number
@@ -97,7 +105,4 @@ export function weekChange(thisWeek: number, lastWeek: number) {
 }
 
 /** "10:30" -> "10:30 AM" */
-export function formatTime(time: string) {
-  const [h, m] = time.split(':').map(Number)
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
-}
+

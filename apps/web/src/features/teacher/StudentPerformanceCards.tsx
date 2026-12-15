@@ -6,10 +6,11 @@ import { num, pct, type StudentReport } from '@/features/student-reports/api'
 import { GradePill } from '@/features/student-reports/ui'
 import { studentSnapshot } from './studentSnapshot'
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+/** A white card with an optional heading, shared by the teacher's student pages. */
+export function Card({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-4 text-sm font-bold text-slate-900">{title}</h2>
+    <div className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm ${className ?? ''}`}>
+      {title && <h2 className="mb-4 text-sm font-bold text-slate-900">{title}</h2>}
       {children}
     </div>
   )

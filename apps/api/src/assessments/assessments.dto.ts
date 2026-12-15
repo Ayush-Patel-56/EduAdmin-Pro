@@ -147,10 +147,9 @@ export class TestDto {
   @IsIn(TEST_TYPES, { message: 'Select the test type' })
   type: TestKind;
 
+  // The same fixed list the form and the question bank use.
   @Transform(trim)
-  @MaxLength(80, { message: 'Keep the subject under 80 characters' })
-  @IsString({ message: 'Enter the subject' })
-  @IsNotEmpty({ message: 'Enter the subject' })
+  @IsIn(SUBJECTS, { message: 'Select a subject' })
   subject: string;
 
   @IsUUID('4', { message: 'Select a batch' })

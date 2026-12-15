@@ -12,6 +12,8 @@ function build() {
   const prisma = {
     faculty: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
     batch: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn() },
+    scheduleSlot: { findMany: vi.fn().mockResolvedValue([]) },
+    specialClass: { findMany: vi.fn().mockResolvedValue([]) },
     facultyBatch: { findFirst: vi.fn(), deleteMany: vi.fn(), update: vi.fn(), upsert: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
     facultyProgram: { upsert: vi.fn(), deleteMany: vi.fn() },
     $transaction: vi.fn(),
@@ -62,6 +64,16 @@ describe("FacultyProfileService: a teacher's picture in the admin's views", () =
     prisma.faculty.findFirst.mockResolvedValue(row({ user: { avatarUrl: null, avatar: { updatedAt: AT } } }));
     expect((await service.get('school-1', 'f1')).photoUrl).toBe(`/api/schools/school-1/teacher-portal/faculty/f1/avatar?v=${AT.getTime()}`);
     expect((await service.own('school-1', 'f1')).photoUrl).toBeNull();
+  });
+
+  it("the teacher's own profile lists the subjects of their timetable, each once (#118)", async () => {
+    const { service, prisma } = build();
+    prisma.faculty.findFirst.mockResolvedValue(row({ subjects: [] }));
+    prisma.scheduleSlot.findMany.mockResolvedValue([{ subject: 'Physics' }, { subject: 'Chemistry' }]);
+    prisma.specialClass.findMany.mockResolvedValue([{ subject: 'physics' }, { subject: ' Maths ' }]);
+    const out = await service.own('school-1', 'f1');
+    expect(out.timetableSubjects).toEqual(['Chemistry', 'Maths', 'Physics']);
+    expect(prisma.scheduleSlot.findMany.mock.calls[0][0].where).toEqual({ schoolId: 'school-1', facultyId: 'f1' });
   });
 
   it("the picture route reads only a linked profile of this school", async () => {

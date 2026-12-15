@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle, Award, BarChart3, ClipboardCheck, Download, FileSpreadsheet, FileText, Info, LayoutGrid, Loader2, MessageSquareText, Search, Star, Target, TrendingUp, Upload, UserRound, X } from 'lucide-react'
 import { ErrorBanner } from '@/components/ui/form'
+import { dash } from '@/features/portal/format'
 import { Dialog } from '@/components/ui/Dialog'
 import { useDismiss } from '@/components/ui/useDismiss'
+import { ScrollFade } from '@/components/ui/ScrollFade'
 import { assessmentsBase } from '@/features/assessments/api'
 import { pct, reportsBase, sourceNote, useReportOptions, useStudentReport, useStudentSearch, type StudentReport } from './api'
 import { ClassOverview } from './ClassOverview'
@@ -47,13 +49,13 @@ export function StudentReportsPage({ schoolId, school }: { schoolId?: string; sc
           <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Student Reports &amp; Analytics</h1>
           <p className="mt-1 text-sm text-slate-500">Unified 5-in-1 student progress reports and class analytics.</p>
         </div>
-        <div role="tablist" aria-label="Student reports view" className="inline-flex self-start rounded-lg bg-slate-100 p-1">
+        <ScrollFade role="tablist" aria-label="Student reports view" outerClassName="max-w-full self-start overflow-hidden rounded-lg" fade="from-slate-100" className="flex rounded-lg bg-slate-100 p-1">
           {([['hub', 'Student Reports Hub (5-in-1)', LayoutGrid], ['overview', 'Uploaded Reports Overview', FileSpreadsheet]] as const).map(([key, label, Icon]) => (
-            <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${view === key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+            <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${view === key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
               <Icon className="size-3.5" /> {label}
             </button>
           ))}
-        </div>
+        </ScrollFade>
       </div>
       <div className="mt-6">{view === 'hub' ? <Hub base={base} assessments={assessmentsBase(schoolId)} school={school} /> : <ClassOverview base={base} school={school} />}</div>
     </>
@@ -172,7 +174,7 @@ function ReportHeader({ r }: { r: StudentReport }) {
           <div className="min-w-0">
             <h2 className="truncate text-xl font-bold text-slate-900">{r.student.fullName}</h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              Roll No {r.student.rollNumber ?? '—'} · {r.student.batch?.name ?? 'No batch'}{r.student.program ? ` · ${r.student.program}` : ''}{r.student.classLevel ? ` · ${r.student.classLevel}` : ''}
+              Roll {dash(r.student.rollNumber)} · {r.student.batch?.name ?? 'No batch'}{r.student.program ? ` · ${r.student.program}` : ''}{r.student.classLevel ? ` · ${r.student.classLevel}` : ''}
             </p>
             {r.student.status !== 'ACTIVE' && <span className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-slate-600 uppercase">{r.student.status.toLowerCase()}</span>}
           </div>
@@ -220,7 +222,7 @@ function StudentPicker({ base, selected, onPick, disabled }: { base: string; sel
           value={open ? text : selected ? `${selected.student.fullName}${selected.student.rollNumber ? ` (${selected.student.rollNumber})` : ''}` : text}
           onFocus={() => setOpen(true)}
           onChange={(e) => { setText(e.target.value); setOpen(true) }}
-          placeholder="Search student by name, roll or admission number…"
+          placeholder="Search name, roll or admission no."
           disabled={disabled}
           autoComplete="off"
           role="combobox"
